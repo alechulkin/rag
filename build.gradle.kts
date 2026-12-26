@@ -84,6 +84,9 @@ tasks.withType<com.github.spotbugs.snom.SpotBugsTask>().configureEach {
 
 dependencyCheck {
     format = "ALL"
+    data.directory.set(
+        gradle.gradleUserHomeDir.resolve("dependency-check-data").absolutePath,
+    )
     outputDirectory = layout.buildDirectory.dir("reports/dependency-check").get().asFile
     nvd.apiKey = System.getenv("NVD_API_KEY") ?: ""
     nvd.maxRetryCount = 5
