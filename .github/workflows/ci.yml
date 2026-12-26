@@ -215,11 +215,11 @@ jobs:
         run: ./gradlew checkstyleMain checkstyleTest spotbugsMain --no-daemon
 
       - name: Dependency vulnerability scan (fail on CVSS ≥ 7)
-        run: ./gradlew dependencyCheckAnalyze --no-daemon
+        # --stacktrace: ExceptionCollection details are otherwise swallowed as "Analysis failed."
+        # autoUpdate stays on; nvd.validForHours=24 skips NVD when the warmed DB is usable.
+        run: ./gradlew dependencyCheckAnalyze --no-daemon --stacktrace
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-          # NVD warm runs in dependency-check-data; avoid analyze-time auto-update races.
-          DEPENDENCY_CHECK_AUTO_UPDATE: "false"
 
       - name: Unit + integration tests (Testcontainers + ArchUnit when present)
         run: ./gradlew test --no-daemon

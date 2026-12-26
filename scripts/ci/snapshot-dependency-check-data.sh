@@ -2,6 +2,8 @@
 # Copy dependency-check H2 data into a stable snapshot dir for Actions cache.
 # H2 (odc.mv.db) can still be flushing after dependencyCheckUpdate; rsync then fails
 # with code 23 (read errors) or 24 (vanished). Stop Gradle daemons, wait, retry.
+# Only a clean rsync (exit 0) is acceptable — exit 23 can leave a truncated odc.mv.db
+# that still looks "non-empty" and later fails analyze with "Analysis failed."
 set -euo pipefail
 
 snap="${DEPENDENCY_CHECK_SNAPSHOT_DIR:-/tmp/dependency-check-data-snapshot}"
@@ -31,6 +33,9 @@ fi
 find "$src" -type f \( -name 'odc.update.lock' -o -name '*.lock' -o -name '*.lock.db' \) \
   -delete 2>/dev/null || true
 
+# Let H2 finish any remaining file flush before the first copy attempt.
+sleep 3
+
 has_odc_db() {
   local root="$1"
   find "$root" -name 'odc.mv.db' -size +0c -print -quit 2>/dev/null | grep -q .
@@ -46,18 +51,16 @@ snapshot() {
     --exclude '*.lock' \
     --exclude '*.lock.db' \
     "${src}/" "${snap}/" || ec=$?
-  # 0 = ok; 23/24 during copy only when source exists (H2 still flushing).
+  # Require a clean copy. 23/24 mean H2 was still mutating — retry, do not cache.
   if [[ "$ec" -eq 0 ]]; then
     return 0
   fi
-  if [[ "$ec" -eq 23 || "$ec" -eq 24 ]]; then
-    return 0
-  fi
-  return "$ec"
+  echo "rsync exit ${ec} (retry if 23/24)"
+  return 1
 }
 
 ok=0
-for attempt in 1 2 3 4 5; do
+for attempt in 1 2 3 4 5 6 7 8; do
   if snapshot && has_odc_db "$snap"; then
     ok=1
     break
@@ -68,10 +71,13 @@ for attempt in 1 2 3 4 5; do
 done
 
 if [[ "$ok" -ne 1 ]]; then
-  echo "::error::Failed to snapshot Dependency-Check data (no non-empty odc.mv.db in snapshot)."
+  echo "::error::Failed to snapshot Dependency-Check data (no clean rsync + odc.mv.db)."
   echo "Source listing (${src}):"
   ls -laR "$src" || true
   exit 1
 fi
+
+# Re-run the same size/open checks against the snapshot tree.
+DEPENDENCY_CHECK_DATA_DIR="$snap" bash "$(dirname "$0")/verify-dependency-check-data.sh"
 
 echo "dependency-check snapshot ready under ${snap}"

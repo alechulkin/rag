@@ -93,8 +93,6 @@ dependencyCheck {
     // NVD throttles unauthenticated / bursty clients with HTTP 429; space requests.
     nvd.delay = 4000
     nvd.validForHours = 24
-    // CI sets DEPENDENCY_CHECK_AUTO_UPDATE=false on analyze after dependency-check-data warms NVD.
-    autoUpdate.set(System.getenv("DEPENDENCY_CHECK_AUTO_UPDATE") != "false")
     failBuildOnCVSS = 7.0f
     failBuildOnUnusedSuppressionRule = true
     suppressionFile = "config/dependency-check-suppressions.xml"
