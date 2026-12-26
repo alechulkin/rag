@@ -16,4 +16,8 @@ No application behavior or product specification changes. This tooling and instr
 
 ## Impact
 
-`AGENTS.md`, `.codex/skills/` (Codex technique skills), `docs/qa/`, `docs/current-state.md` and this OpenSpec change. Shared `.agents/skills/` entries unchanged except `rag-change-workflow`. No production code, API contract, database schema, hook or CI workflow changes.
+`AGENTS.md`, `.codex/skills/` (Codex technique skills), `docs/qa/`, `docs/current-state.md`, tooling spec `docs/specs/tooling_Codex_Harness_Migration_Spec.md`, and this OpenSpec change. Shared `.agents/skills/` entries unchanged except `rag-change-workflow`. No production code, API contract, database schema, hook or CI workflow changes.
+
+## Spec DoD
+
+PR **Spec** checkbox: OpenSpec `validate --all --strict` must pass; conflicts found while reviewing against `docs/` are listed in the tooling spec (§3) and must not be silently patched into BRD/NFR/ADRs.

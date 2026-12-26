@@ -11,6 +11,7 @@
 
 - [x] 3.1 Update `AGENTS.md` and the existing change workflow skill so OpenSpec owns planning and task state and build guidance reflects the actual repository.
 - [x] 3.2 Record upstream attribution, exclusions, validation commands and rollback instructions; update `docs/current-state.md`.
+- [x] 3.3 Add tooling spec `docs/specs/tooling_Codex_Harness_Migration_Spec.md`: OpenSpec validate evidence path plus review against `docs/` with conflicts reported (C1–C6), not silently patched.
 
 ## 4. Compatibility validation
 

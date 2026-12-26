@@ -2,6 +2,15 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2026-12-26T14:05:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T14:05:00+02:00
+- **What was done by agent:**
+  - Added tooling Spec DoD artifact `docs/specs/tooling_Codex_Harness_Migration_Spec.md` (OpenSpec validate + docs/ review with conflicts C1–C6 reported, not silently patched)
+  - Linked Spec DoD into OpenSpec `codex-harness-migration` proposal/design/tasks/evidence
+- **Current state:** Branch supports PR Spec checkbox for docs/tooling; product DoD rows remain N/A. Task 4.2 (fresh Codex session) still open.
+- **Next steps:** Push to PR head `start-of-codex-migration-merge-main`; tick Spec on PR after validate evidence; keep other DoD boxes N/A/unchecked as applicable.
+
 ## 2026-12-26T13:50:00+02:00
 
 - **Timestamp of last agent action:** 2026-12-26T13:50:00+02:00
