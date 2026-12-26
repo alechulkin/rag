@@ -31,7 +31,7 @@ extra["httpcore5.version"] = "5.4.3"
 extra["jackson-bom.version"] = "2.21.5"
 extra["log4j2.version"] = "2.25.5"
 extra["postgresql.version"] = "42.7.12"
-extra["tomcat.version"] = "10.1.57"
+extra["tomcat.version"] = "10.1.59"
 
 dependencyManagement {
     imports {

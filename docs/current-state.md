@@ -2,6 +2,15 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2026-12-26T14:20:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T14:20:00+02:00
+- **What was done by agent:**
+  - Bumped embedded Tomcat override to 10.1.59 in `build.gradle.kts` (August 2026 Tomcat CVE cluster on 10.1.57)
+  - Removed obsolete CVE-2026-66299 suppression tied to Tomcat 10.1.57
+- **Current state:** Tomcat-related dependency-check findings should clear; Spring Framework 6.2.19 / Boot 3.5.16 CVEs may still fail `dependencyCheckAnalyze` until Boot 4 or enterprise patches.
+- **Next steps:** Re-run CI `backend-verify`; plan Spring Boot 4 upgrade separately if Spring CVEs remain.
+
 ## 2026-12-26T14:05:00+02:00
 
 - **Timestamp of last agent action:** 2026-12-26T14:05:00+02:00
