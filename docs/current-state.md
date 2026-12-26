@@ -2,6 +2,35 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2026-12-26T16:40:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T16:40:00+02:00
+- **What was done by agent:**
+  - Opened branch `spring-boot-4-upgrade` off `start-of-codex-migration` and upgraded to Spring Boot **4.2.1** (Framework 7.1.1 / Security 7.2.1)
+  - Raised Gradle wrapper to **8.14.9**; adopted Boot 4 modular starters (`webmvc`, `flyway`, test starters)
+  - Updated smoke-test auto-configure exclude class names for Boot 4 packages
+  - Added OpenSpec change `spring-boot-4-upgrade`
+- **Current state:** `./gradlew test build` passes locally. Task 2.3 (CI dependency-check on warmed NVD cache) still pending confirmation.
+- **Next steps:** Open PR from `spring-boot-4-upgrade` into `start-of-codex-migration`; verify `backend-verify` dependency-check green on GitHub.
+
+## 2026-12-26T14:20:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T14:20:00+02:00
+- **What was done by agent:**
+  - Bumped embedded Tomcat override to 10.1.59 in `build.gradle.kts` (August 2026 Tomcat CVE cluster on 10.1.57)
+  - Removed obsolete CVE-2026-66299 suppression tied to Tomcat 10.1.57
+- **Current state:** Tomcat-related dependency-check findings should clear; Spring Framework 6.2.19 / Boot 3.5.16 CVEs may still fail `dependencyCheckAnalyze` until Boot 4 or enterprise patches.
+- **Next steps:** Re-run CI `backend-verify`; plan Spring Boot 4 upgrade separately if Spring CVEs remain.
+
+## 2026-12-26T14:05:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T14:05:00+02:00
+- **What was done by agent:**
+  - Added tooling Spec DoD artifact `docs/specs/tooling_Codex_Harness_Migration_Spec.md` (OpenSpec validate + docs/ review with conflicts C1–C6 reported, not silently patched)
+  - Linked Spec DoD into OpenSpec `codex-harness-migration` proposal/design/tasks/evidence
+- **Current state:** Branch supports PR Spec checkbox for docs/tooling; product DoD rows remain N/A. Task 4.2 (fresh Codex session) still open.
+- **Next steps:** Push to PR head `start-of-codex-migration-merge-main`; tick Spec on PR after validate evidence; keep other DoD boxes N/A/unchecked as applicable.
+
 ## 2026-12-26T13:50:00+02:00
 
 - **Timestamp of last agent action:** 2026-12-26T13:50:00+02:00
@@ -23,6 +52,27 @@ Running log of what the agent last did in this repo. Newest entry first. See [.c
 - **Next steps:** Run the six fresh-session scenarios in `openspec/changes/codex-harness-migration/evidence/harness-validation.md`; obtain a separate read-only review; clean up Cursor only after acceptance.
 - **Open questions / blockers:** `codex plugin list --json` stalled; the bundled skill validator lacks PyYAML, so Ruby YAML parsing was used. Slice G4 checks currently skip changes without red/green evidence.
 
+## 2026-08-26T21:50:00+03:00
+
+- **Timestamp of last agent action:** 2026-08-26T21:50:00+03:00
+- **What was done by agent:**
+  - PR #4 follow-up: rationale next to slice-plan traceability commands; After plans label Phase E gates; slice-plans README notes unsliced `--write`
+- **Current state:**
+  - Before/During/After + templates + runbook agree on unsliced traceability write
+- **Next steps:** open/merge `docs/fix-runbook-traceability` PR
+- **Open questions / blockers:** Module_Boundaries §6 doc-hygiene — `docs/Solution_Architecture.md` §4.1 AV-on-API; BA Analysis §7.3.d “ClamAV synchronously before ack”; PRD §01 §11 “worker pool model” open. Related: SAD §9.2 ArchUnit still says `worker.pipeline`/`worker.eval` (canonical: `documents.pipeline`/`evaluation`)
+
+## 2026-08-26T21:15:00+03:00
+
+- **Timestamp of last agent action:** 2026-08-26T21:15:00+03:00
+- **What was done by agent:**
+  - Aligned runbook + slice plans: traceability `--write` / `--check-fresh` unsliced (matches CI freshness)
+  - Made Module_Boundaries §6 drift pointer concrete in open questions below
+- **Current state:**
+  - Operator docs consistent on traceability commands; Related documents footer on runbook
+- **Next steps:** keep using unsliced `--phase docs|full --write` before `--check-fresh`
+- **Open questions / blockers:** Module_Boundaries §6 doc-hygiene still open — `docs/Solution_Architecture.md` §4.1 AV-on-API sequence; BA Analysis §7.3.d “ClamAV synchronously before ack”; PRD §01 §11 “worker pool model” still listed open. Related: SAD §9.2 ArchUnit text still says `worker.pipeline`/`worker.eval` (canonical Module_Boundaries §2: `documents.pipeline`/`evaluation`). Solo maintainer approval waiver if no second reviewer
+
 ## 2026-08-14T12:45:00+03:00
 
 - **Timestamp of last agent action:** 2026-08-14T12:45:00+03:00
@@ -32,7 +82,7 @@ Running log of what the agent last did in this repo. Newest entry first. See [.c
 - **Current state:**
   - Iterative slice cadence in place; slices 2–6 plans not pre-written
 - **Next steps:** execute `docs/qa/slice-plans/01-foundation-before.md` (spec doc 1.1–1.4), then During `/opsx-apply`
-- **Open questions / blockers:** cross-doc drift from Module_Boundaries §6 still unfixed; solo maintainer approval waiver if no second reviewer
+- **Open questions / blockers:** Module_Boundaries §6 doc-hygiene still open — `docs/Solution_Architecture.md` §4.1 AV-on-API sequence; BA Analysis §7.3.d “ClamAV synchronously before ack”; PRD §01 §11 “worker pool model” still listed open. Related: SAD §9.2 still references `worker.pipeline`/`worker.eval`. Solo maintainer approval waiver if no second reviewer
 
 ## 2026-08-14T12:26:00+03:00
 
@@ -42,7 +92,7 @@ Running log of what the agent last did in this repo. Newest entry first. See [.c
 - **Current state:**
   - Operator checklist is the numbered runbook; existing links from quality-gates / capability plan / README still valid
 - **Next steps:** follow Phase A for `foundation-slice` (tasks 1.1–1.4), then `/opsx-apply`
-- **Open questions / blockers:** cross-doc drift from Module_Boundaries §6 still unfixed; solo maintainer approval waiver if no second reviewer
+- **Open questions / blockers:** Module_Boundaries §6 doc-hygiene still open — `docs/Solution_Architecture.md` §4.1 AV-on-API sequence; BA Analysis §7.3.d “ClamAV synchronously before ack”; PRD §01 §11 “worker pool model” still listed open. Related: SAD §9.2 still references `worker.pipeline`/`worker.eval`. Solo maintainer approval waiver if no second reviewer
 
 ## 2026-08-14T12:15:00+03:00
 

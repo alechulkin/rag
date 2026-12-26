@@ -206,7 +206,7 @@ in-memory or synchronous API→worker calls.
 
 ### 4.4 Gradle and CI
 
-**Dependencies (MVP):** Java 21, Spring Boot, Flyway, Spring Security OAuth2
+**Dependencies (MVP):** Java 21, Spring Boot 4.2.x, Flyway, Spring Security OAuth2 resource server
 Resource Server, Testcontainers, ArchUnit, pgvector JDBC.
 
 **Same commit as Gradle wrapper:** uncomment `backend-verify` in

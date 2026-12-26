@@ -10,7 +10,7 @@ See `proposal.md`. Six OpenSpec skills already exist in `.codex/skills/`; one ap
 
 ## Decisions
 
-1. Keep generated OpenSpec Codex skills and the `spec-driven` schema unchanged. This preserves current tasks and artifacts. A separate application spec is unnecessary for tooling-only changes, so this change sets `skip_specs: true`.
+1. Keep generated OpenSpec Codex skills and the `spec-driven` schema unchanged. This preserves current tasks and artifacts. A separate application capability spec is unnecessary for tooling-only changes, so this change sets `skip_specs: true`. PR Spec DoD is satisfied by OpenSpec strict validation plus `docs/specs/tooling_Codex_Harness_Migration_Spec.md` (conflicts reported, not silently patched into product docs).
 2. Keep the project-local Pocock adaptation as `rag-discovery` under `.codex/skills/`. It writes conclusions into the existing OpenSpec change and uses the canonical glossary. Installing Pocock's whole package would add unrelated skills and document outputs.
 3. Replace the broad Superpowers wrapper with `rag-tdd`, `rag-debug` and `rag-verify` under `.codex/skills/`. Their procedures adapt the pinned upstream skills without bootstrap, plan, subagent, branch or completion controllers. Merge the useful review brief into `rag-review` in the same tree.
 4. Keep one local `ponytail-review` skill under `.codex/skills/` and require explicit invocation. Remove automatic routing. Do not install the plugin or execute its lifecycle hooks. Grok Build keeps `.cursor/` skills and agents instead of these Codex-only copies.
