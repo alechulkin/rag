@@ -152,14 +152,14 @@ jobs:
         timeout-minutes: 15
         run: |
           set -euo pipefail
-          if timeout 14m ./gradlew dependencyCheckUpdate --no-daemon --rerun; then
-            exit 0
+          if ! timeout 14m ./gradlew dependencyCheckUpdate --no-daemon --rerun --stacktrace; then
+            ec=$?
+            if [ "$ec" -eq 124 ]; then
+              echo "::error::dependencyCheckUpdate timed out after 14m. Warm cache via workflow 'dependency-check-cache' (workflow_dispatch) or wait for nightly schedule."
+            fi
+            exit "$ec"
           fi
-          ec=$?
-          if [ "$ec" -eq 124 ]; then
-            echo "::error::dependencyCheckUpdate timed out after 14m. Warm cache via workflow 'dependency-check-cache' (workflow_dispatch) or wait for nightly schedule."
-          fi
-          exit "$ec"
+          bash scripts/ci/verify-dependency-check-data.sh
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
