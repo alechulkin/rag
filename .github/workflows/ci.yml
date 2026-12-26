@@ -103,19 +103,30 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
-      - name: Restore Dependency-Check data
-        id: dependency-check-cache
+      - name: Restore Dependency-Check data (bootstrap)
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ${{ env.GRADLE_USER_HOME }}/dependency-check-data
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          key: dependency-check-bootstrap-${{ runner.os }}-12.2.2-${{ github.run_id }}
           restore-keys: |
+            dependency-check-bootstrap-${{ runner.os }}-12.2.2-
             dependency-check-${{ runner.os }}-12.2.2-
 
-      # cache-hit is only true on an exact key match. restore-keys hits set
-      # cache-matched-key instead. Empty matched key = cold cache: warm + save.
-      - name: Require NVD API key for cold cache
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
+      - name: Assess Dependency-Check data
+        id: dc-data
+        run: |
+          set +e
+          bash scripts/ci/verify-dependency-check-data.sh
+          ec=$?
+          set -e
+          if [ "$ec" -eq 0 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require NVD API key for warm
+        if: steps.dc-data.outputs.ready != 'true'
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
@@ -125,7 +136,7 @@ jobs:
           fi
 
       - name: Warm missing Dependency-Check data
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
+        if: steps.dc-data.outputs.ready != 'true'
         timeout-minutes: 15
         run: |
           set -euo pipefail
@@ -141,15 +152,14 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
       - name: Verify Dependency-Check data on disk
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
         run: bash scripts/ci/verify-dependency-check-data.sh
 
+      # Always publish a per-run snapshot so backend-verify does not reuse a stale
+      # /tmp cache from an earlier workflow when bootstrap restore hit restore-keys.
       - name: Snapshot Dependency-Check data (stable for caching)
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
         run: bash scripts/ci/snapshot-dependency-check-data.sh
 
       - name: Save warmed Dependency-Check data
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: /tmp/dependency-check-data-snapshot
@@ -195,6 +205,9 @@ jobs:
           rsync -a --delete /tmp/dependency-check-data-snapshot/ \
             "${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data/"
 
+      - name: Verify installed Dependency-Check data
+        run: bash scripts/ci/verify-dependency-check-data.sh
+
       - name: Error Prone (JavaCompile)
         run: ./gradlew compileJava compileTestJava --no-daemon
 
@@ -205,6 +218,8 @@ jobs:
         run: ./gradlew dependencyCheckAnalyze --no-daemon
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          # NVD warm runs in dependency-check-data; avoid analyze-time auto-update races.
+          DEPENDENCY_CHECK_AUTO_UPDATE: "false"
 
       - name: Unit + integration tests (Testcontainers + ArchUnit when present)
         run: ./gradlew test --no-daemon
