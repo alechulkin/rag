@@ -13,7 +13,7 @@ if [[ ! -d "$src" && -d "${HOME}/.gradle/dependency-check-data" ]]; then
 fi
 
 if [[ ! -d "$src" ]]; then
-  echo "::error::dependencyCheckUpdate finished but data directory is missing."
+  echo "::error::Dependency-Check data directory missing at ${src} (warm or cache restore did not populate it)."
   echo "GRADLE_USER_HOME=${GRADLE_USER_HOME:-unset} HOME=${HOME}"
   exit 1
 fi

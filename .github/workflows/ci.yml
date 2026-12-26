@@ -119,14 +119,15 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           set +e
-          bash scripts/ci/open-dependency-check-data.sh
+          bash scripts/ci/assess-dependency-check-data.sh
           ec=$?
           set -e
           if [ "$ec" -eq 0 ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Using restored bootstrap NVD cache; skipping warm."
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Bootstrap cache missing or H2 unreadable; will purge and warm."
+            echo "Will purge and warm NVD data (expected on first v3 run or corrupt cache)."
           fi
 
       - name: Require NVD API key for warm
