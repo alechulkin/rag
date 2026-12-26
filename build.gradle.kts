@@ -87,6 +87,8 @@ dependencyCheck {
     outputDirectory = layout.buildDirectory.dir("reports/dependency-check").get().asFile
     nvd.apiKey = System.getenv("NVD_API_KEY") ?: ""
     nvd.maxRetryCount = 5
+    // NVD throttles unauthenticated / bursty clients with HTTP 429; space requests.
+    nvd.delay = 4000
     nvd.validForHours = 24
     failBuildOnCVSS = 7.0f
     failBuildOnUnusedSuppressionRule = true
