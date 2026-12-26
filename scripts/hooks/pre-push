@@ -4,5 +4,9 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
+# Export gitignored .env (NVD_API_KEY) into this non-interactive push shell.
+# shellcheck disable=SC1091
+. "$repo_root/scripts/load-env.sh"
+
 node scripts/hooks/quality-gate.js --backend-verify
 

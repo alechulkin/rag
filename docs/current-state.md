@@ -2,6 +2,17 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2026-12-26T16:40:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T16:40:00+02:00
+- **What was done by agent:**
+  - Opened branch `spring-boot-4-upgrade` off `start-of-codex-migration` and upgraded to Spring Boot **4.2.1** (Framework 7.1.1 / Security 7.2.1)
+  - Raised Gradle wrapper to **8.14.9**; adopted Boot 4 modular starters (`webmvc`, `flyway`, test starters)
+  - Updated smoke-test auto-configure exclude class names for Boot 4 packages
+  - Added OpenSpec change `spring-boot-4-upgrade`
+- **Current state:** `./gradlew test build` passes locally. Task 2.3 (CI dependency-check on warmed NVD cache) still pending confirmation.
+- **Next steps:** Open PR from `spring-boot-4-upgrade` into `start-of-codex-migration`; verify `backend-verify` dependency-check green on GitHub.
+
 ## 2026-12-26T14:20:00+02:00
 
 - **Timestamp of last agent action:** 2026-12-26T14:20:00+02:00
