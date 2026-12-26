@@ -89,7 +89,7 @@ jobs:
 
   dependency-check-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
       actions: write
@@ -103,26 +103,30 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
+      # v3: invalidate pre-2026-12-26 caches that shipped truncated/corrupt odc.mv.db.
+      # Cache the live data dir directly (no /tmp rsync) after Gradle has stopped.
       - name: Restore Dependency-Check data (bootstrap)
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
-          path: ${{ env.GRADLE_USER_HOME }}/dependency-check-data
-          key: dependency-check-bootstrap-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
           restore-keys: |
-            dependency-check-bootstrap-${{ runner.os }}-12.2.2-
-            dependency-check-${{ runner.os }}-12.2.2-
+            dependency-check-v3-${{ runner.os }}-12.2.2-
 
       - name: Assess Dependency-Check data
         id: dc-data
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           set +e
-          bash scripts/ci/verify-dependency-check-data.sh
+          bash scripts/ci/open-dependency-check-data.sh
           ec=$?
           set -e
           if [ "$ec" -eq 0 ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Bootstrap cache missing or H2 unreadable; will purge and warm."
           fi
 
       - name: Require NVD API key for warm
@@ -134,6 +138,13 @@ jobs:
             echo "::error::Add NVD_API_KEY as a GitHub Actions repository secret."
             exit 1
           fi
+
+      - name: Purge unreadable Dependency-Check data
+        if: steps.dc-data.outputs.ready != 'true'
+        run: |
+          set -euo pipefail
+          ./gradlew dependencyCheckPurge --no-daemon || true
+          rm -rf "${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
 
       - name: Warm missing Dependency-Check data
         if: steps.dc-data.outputs.ready != 'true'
@@ -151,19 +162,19 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      - name: Verify Dependency-Check data on disk
-        run: bash scripts/ci/verify-dependency-check-data.sh
+      - name: Open-check Dependency-Check data
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: bash scripts/ci/open-dependency-check-data.sh
 
-      # Always publish a per-run snapshot so backend-verify does not reuse a stale
-      # /tmp cache from an earlier workflow when bootstrap restore hit restore-keys.
-      - name: Snapshot Dependency-Check data (stable for caching)
-        run: bash scripts/ci/snapshot-dependency-check-data.sh
+      - name: Prepare Dependency-Check data for cache
+        run: bash scripts/ci/prepare-dependency-check-cache.sh
 
       - name: Save warmed Dependency-Check data
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
-          path: /tmp/dependency-check-data-snapshot
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
 
   backend-verify:
     needs: dependency-check-data
@@ -187,26 +198,19 @@ jobs:
         id: dependency-check-cache
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
-          path: /tmp/dependency-check-data-snapshot
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
-          restore-keys: |
-            dependency-check-${{ runner.os }}-12.2.2-
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
 
       - name: Require warmed Dependency-Check data
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
+        if: steps.dependency-check-cache.outputs.cache-hit != 'true'
         run: |
           echo "::error::Dependency-Check data cache is missing after the dependency-check-data prerequisite. Inspect its cache-save logs."
           exit 1
 
-      - name: Install warmed Dependency-Check data
-        run: |
-          set -euo pipefail
-          mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
-          rsync -a --delete /tmp/dependency-check-data-snapshot/ \
-            "${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data/"
-
-      - name: Verify installed Dependency-Check data
-        run: bash scripts/ci/verify-dependency-check-data.sh
+      - name: Open-check installed Dependency-Check data
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: bash scripts/ci/open-dependency-check-data.sh
 
       - name: Error Prone (JavaCompile)
         run: ./gradlew compileJava compileTestJava --no-daemon

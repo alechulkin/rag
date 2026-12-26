@@ -30,10 +30,10 @@ jobs:
       - name: Restore prior Dependency-Check data
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
-          path: ${{ env.GRADLE_USER_HOME }}/dependency-check-data
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
           restore-keys: |
-            dependency-check-${{ runner.os }}-12.2.2-
+            dependency-check-v3-${{ runner.os }}-12.2.2-
 
       - name: Require NVD API key
         env:
@@ -45,18 +45,24 @@ jobs:
           fi
 
       - name: Refresh Dependency-Check data
-        run: ./gradlew dependencyCheckUpdate --no-daemon --rerun
+        run: |
+          set -euo pipefail
+          ./gradlew dependencyCheckPurge --no-daemon || true
+          rm -rf "${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
+          ./gradlew dependencyCheckUpdate --no-daemon --rerun
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      - name: Verify Dependency-Check data on disk
-        run: bash scripts/ci/verify-dependency-check-data.sh
+      - name: Open-check Dependency-Check data
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: bash scripts/ci/open-dependency-check-data.sh
 
-      - name: Snapshot Dependency-Check data (stable for caching)
-        run: bash scripts/ci/snapshot-dependency-check-data.sh
+      - name: Prepare Dependency-Check data for cache
+        run: bash scripts/ci/prepare-dependency-check-cache.sh
 
       - name: Save refreshed Dependency-Check data
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
-          path: /tmp/dependency-check-data-snapshot
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
