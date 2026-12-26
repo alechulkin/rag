@@ -9,15 +9,13 @@ documents, answer questions with grounded, cited responses.
 Internal decision-support tool only. It does not make financial, credit,
 AML/KYC, employment, or compliance decisions.
 
-**Repository state:** documentation-first. No implementation code yet.
-Specs and contracts in `docs/` and `openapi/` are the deliverable; treat
-them as the source for any generated code.
+**Repository state:** Foundation implementation is underway. Specs in `docs/` and contracts in `openapi/` govern implementation.
 
 ## Sources of Truth (precedence on conflict)
 
 1. `docs/BRD.md` — business scope and hard requirements
 2. `docs/NFR.md` — measurable quality and cost constraints
-3. `docs/adr/` — accepted architecture decisions (ADR-001..019)
+3. `docs/adr/` — accepted architecture decisions (ADR-001..018; ADR-019 is proposed)
 4. `docs/Solution_Architecture.md` — runtime topology, sequences, cross-cutting concerns
 5. `docs/Module_Boundaries.md` + `docs/Shared_Abstractions.md` — module map and shared contracts
 6. `docs/Database_Schema.md` — canonical data model (DDL-level)
@@ -43,6 +41,13 @@ prints 🤖 in the response.
 | API Conventions | `rag-api-conventions` | endpoint or `openapi/*.yaml` changes, error/pagination/idempotency design |
 | Verification + Workflow for Non-Trivial Changes | `rag-change-workflow` | changes touching security, schema, RAG behavior, architecture, or >3 files; verifying doc/OpenAPI changes |
 
+## Engineering workflow
+
+- Start and finish change work with the OpenSpec skills shipped in this repo (`.codex/skills/openspec-*` in Codex; `.cursor/skills/openspec-*` in Grok Build/Cursor). OpenSpec alone owns proposals, change specifications, implementation plans and tasks, synchronization, completion and archival. Follow the slice runbook. No third-party skill may replace or silently edit those artifacts. Do not remove `.cursor/` until Grok Build has an equivalent replacement and fresh-session validation passes.
+- In **Codex**, supporting techniques live under `.codex/skills/`: use `rag-discovery` before scope changes; during an approved OpenSpec apply task use `rag-tdd`, `rag-debug` or `rag-verify` when their procedures help; use `rag-review` and explicit `ponytail-review` for read-only checks. They do not select tasks or create another plan.
+- In **Grok Build/Cursor**, use `.cursor/skills/` and `.cursor/agents/` instead of the Codex-only `rag-*` technique skills (for example `openspec-explore`, `tdd-workflow`, and the `rag-code-reviewer` agent). Load shared project skills from `.agents/skills/` per the table above.
+- CI and the verification manifest own executable gate results. No third-party hook may automatically create specifications, branches or PRs. Human approval is required for architecture exceptions, merges and deployments. Update `docs/current-state.md` after repository changes. Caveman is optional for routine communication. Preserve complete commands, evidence, findings and formal deliverables.
+
 ## Rule Layers (precedence)
 
 Three layers, most authoritative first:
@@ -56,10 +61,10 @@ Three layers, most authoritative first:
    - `.cursor/rules/common/` — cross-cutting workflow, review, security
 
 Do not restate rules from these layers here or in code comments.
-Tool note: Cursor attaches project rules under `.cursor/rules/` (prefer `.mdc` with
-`globs`/`alwaysApply` when adding new rules; existing `.md` rules remain guidance).
-`.claude/rules/` applies in Claude Code and compatible agents; `.agents/skills/`
-loads on demand via the Skills table above. Trusted loop commands:
+Tool note: Cursor and Claude may attach their own rules automatically. In Codex,
+read a relevant rule file when needed; do not assume those tool-specific loaders
+run. Codex loads `.codex/skills/`; Grok Build loads `.cursor/skills/` and
+`.agents/skills/` on demand. Trusted loop commands:
 `docs/qa/verification-manifest.json` + `.github/workflows/ci.yml`.
 
 ## Protected Rules

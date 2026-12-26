@@ -2,6 +2,27 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2026-12-26T13:50:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T13:50:00+02:00
+- **What was done by agent:**
+  - Moved Codex-only technique skills (`rag-tdd`, `rag-debug`, `rag-verify`, `rag-discovery`, `rag-review`, `ponytail-review`) from `.agents/skills/` to `.codex/skills/`
+  - Updated `AGENTS.md` and `docs/qa/harness-sources.md` so Grok Build uses `.cursor/` skills and agents while Codex uses `.codex/skills/` for those techniques
+- **Current state:** Shared platform skills remain in `.agents/skills/`. Grok Build should no longer catalog the migrated `rag-*` twins. Codex behavioral acceptance still pending.
+- **Next steps:** Fresh Codex session skill discovery check; optional Grok Build session confirm reduced skill overlap.
+
+## 2026-12-26T11:51:51+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T11:51:51+02:00
+- **What was done by agent:**
+  - Created OpenSpec change `codex-harness-migration` for the tooling-only migration; left `foundation-slice` unchanged
+  - Replaced the untracked broad Superpowers wrapper with `rag-tdd`, `rag-debug` and `rag-verify`; kept Pocock discovery and separate review adaptations
+  - Made `ponytail-review` explicit-only and updated `AGENTS.md`, `rag-change-workflow` and source attribution for OpenSpec-first routing
+  - Ran OpenSpec strict validation, OpenAPI lint, documentation checks, YAML frontmatter validation and diff hygiene; recorded exact outcomes in the change evidence
+- **Current state:** OpenSpec and existing CI gates remain authoritative. Cursor files and third-party hooks are untouched. Fresh-session behavior and active plugin inventory are still unverified.
+- **Next steps:** Run the six fresh-session scenarios in `openspec/changes/codex-harness-migration/evidence/harness-validation.md`; obtain a separate read-only review; clean up Cursor only after acceptance.
+- **Open questions / blockers:** `codex plugin list --json` stalled; the bundled skill validator lacks PyYAML, so Ruby YAML parsing was used. Slice G4 checks currently skip changes without red/green evidence.
+
 ## 2026-08-14T12:45:00+03:00
 
 - **Timestamp of last agent action:** 2026-08-14T12:45:00+03:00

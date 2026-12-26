@@ -1,0 +1,19 @@
+## Why
+
+Codex currently has OpenSpec skills alongside Cursor-era guidance and an unfinished set of third-party adaptations. The broad Superpowers wrapper and automatic Ponytail routing create competing lifecycle and review behavior.
+
+## What Changes
+
+- Keep the existing Codex OpenSpec skills as the sole change lifecycle.
+- Replace the broad Superpowers wrapper with focused, project-local TDD, debugging and verification skills.
+- Keep Pocock discovery guidance local and restrict Ponytail to explicit, read-only simplicity review.
+- Update root routing, provenance and current-state documentation; validate skill discovery and existing quality gates.
+- Retain Cursor files and all existing CI checks until behavioral validation supports cleanup.
+
+## Capabilities
+
+No application behavior or product specification changes. This tooling and instruction migration uses `skip_specs: true`; BRD, NFR, accepted ADRs and existing OpenSpec capability specs remain authoritative.
+
+## Impact
+
+`AGENTS.md`, `.codex/skills/` (Codex technique skills), `docs/qa/`, `docs/current-state.md` and this OpenSpec change. Shared `.agents/skills/` entries unchanged except `rag-change-workflow`. No production code, API contract, database schema, hook or CI workflow changes.
