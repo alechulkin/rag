@@ -142,25 +142,7 @@ jobs:
 
       - name: Snapshot Dependency-Check data (stable for caching)
         if: steps.dependency-check-cache.outputs.cache-matched-key == ''
-        run: |
-          set -euo pipefail
-          snap=/tmp/dependency-check-data-snapshot
-          mkdir -p "$snap"
-          # odc.update.lock can disappear mid-copy while H2 settles; rsync then
-          # exits 24 ("vanished"). Exclude locks and tolerate 24 on a second pass.
-          snapshot() {
-            local ec=0
-            rsync -a --delete \
-              --exclude 'odc.update.lock' \
-              --exclude '*.lock' \
-              ~/.gradle/dependency-check-data/ "$snap"/ || ec=$?
-            if [ "$ec" -eq 0 ] || [ "$ec" -eq 24 ]; then
-              return 0
-            fi
-            return "$ec"
-          }
-          snapshot
-          snapshot
+        run: bash scripts/ci/snapshot-dependency-check-data.sh
 
       - name: Save warmed Dependency-Check data
         if: steps.dependency-check-cache.outputs.cache-matched-key == ''
