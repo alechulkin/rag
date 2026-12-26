@@ -10,6 +10,13 @@ if [[ ! -x ./gradlew ]]; then
   exit 1
 fi
 
-# Fresh-enough DBs exit quickly via nvd.validForHours. Corrupt DBs fail here.
-./gradlew dependencyCheckUpdate --no-daemon
+# Fresh-enough DBs exit quickly via nvd.validForHours. Cap wait so CI is not canceled after a long warm.
+open_timeout="${DEPENDENCY_CHECK_OPEN_TIMEOUT:-3m}"
+if ! timeout "$open_timeout" ./gradlew dependencyCheckUpdate --no-daemon; then
+  ec=$?
+  if [ "$ec" -eq 124 ]; then
+    echo "::error::dependencyCheckUpdate open-check timed out after ${open_timeout} (NVD still updating?)."
+  fi
+  exit "$ec"
+fi
 echo "Dependency-Check H2 open check OK"

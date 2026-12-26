@@ -50,13 +50,9 @@ jobs:
           ./gradlew dependencyCheckPurge --no-daemon || true
           rm -rf "${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
           ./gradlew dependencyCheckUpdate --no-daemon --rerun
+          bash scripts/ci/verify-dependency-check-data.sh
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-
-      - name: Open-check Dependency-Check data
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: bash scripts/ci/open-dependency-check-data.sh
 
       - name: Prepare Dependency-Check data for cache
         run: bash scripts/ci/prepare-dependency-check-cache.sh

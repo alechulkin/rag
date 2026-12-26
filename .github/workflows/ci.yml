@@ -163,10 +163,7 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      - name: Open-check Dependency-Check data
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: bash scripts/ci/open-dependency-check-data.sh
+      # Assess (cache hit) or Warm (cold) already ran dependencyCheckUpdate; skip duplicate open-check.
 
       - name: Prepare Dependency-Check data for cache
         run: bash scripts/ci/prepare-dependency-check-cache.sh
