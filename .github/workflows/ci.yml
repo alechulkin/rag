@@ -16,7 +16,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # NVD warm can take ~15m; canceling mid-warm never writes a cache/artifact.
+  cancel-in-progress: false
 
 jobs:
   docs-verify:
@@ -168,8 +169,29 @@ jobs:
       - name: Prepare Dependency-Check data for cache
         run: bash scripts/ci/prepare-dependency-check-cache.sh
 
+      # Same-run handoff: Actions cache is best-effort and often missing in the
+      # next job. Artifacts are guaranteed for jobs in this workflow run.
+      - name: Stage Dependency-Check data for artifact
+        run: |
+          set -euo pipefail
+          src="${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
+          dest="${GITHUB_WORKSPACE}/.ci-nvd/dependency-check-data"
+          mkdir -p "$dest"
+          rsync -a --delete "$src/" "$dest/"
+          du -sh "$dest"
+
+      - name: Upload Dependency-Check data artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dependency-check-data-v3
+          path: .ci-nvd/dependency-check-data
+          retention-days: 1
+          if-no-files-found: error
+          include-hidden-files: true
+
       - name: Save warmed Dependency-Check data
         if: success()
+        continue-on-error: true
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ~/.gradle/dependency-check-data
@@ -193,25 +215,19 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
-      - name: Restore warmed Dependency-Check data
-        id: dependency-check-cache
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+      - name: Download Dependency-Check data artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          path: ~/.gradle/dependency-check-data
-          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
-          restore-keys: |
-            dependency-check-v3-${{ runner.os }}-12.2.2-
+          name: dependency-check-data-v3
+          path: ${{ runner.temp }}/dependency-check-data
 
-      - name: Require warmed Dependency-Check data
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
+      - name: Install Dependency-Check data
         run: |
-          echo "::error::No dependency-check-v3 cache (exact or restore-keys). Re-run the full workflow so dependency-check-data finishes Save, or run workflow 'dependency-check-cache'."
-          exit 1
-
-      - name: Open-check installed Dependency-Check data
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: bash scripts/ci/open-dependency-check-data.sh
+          set -euo pipefail
+          dest="${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
+          mkdir -p "$dest"
+          rsync -a --delete "${{ runner.temp }}/dependency-check-data/" "$dest/"
+          bash scripts/ci/verify-dependency-check-data.sh
 
       - name: Error Prone (JavaCompile)
         run: ./gradlew compileJava compileTestJava --no-daemon
