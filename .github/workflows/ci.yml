@@ -88,9 +88,11 @@ jobs:
             openspec/changes/archive/*/evidence/
           if-no-files-found: ignore
 
+  # Warm NVD + run OWASP analyze in ONE job. Copying odc.mv.db across jobs
+  # (cache/artifact/rsync) repeatedly produced MVStore corruption.
   dependency-check-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: write
@@ -104,8 +106,6 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
-      # v3: invalidate pre-2026-12-26 caches that shipped truncated/corrupt odc.mv.db.
-      # Cache the live data dir directly (no /tmp rsync) after Gradle has stopped.
       - name: Restore Dependency-Check data (bootstrap)
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
@@ -150,13 +150,13 @@ jobs:
 
       - name: Warm missing Dependency-Check data
         if: steps.dc-data.outputs.ready != 'true'
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: |
           set -euo pipefail
-          if ! timeout 14m ./gradlew dependencyCheckUpdate --no-daemon --rerun --stacktrace; then
+          if ! timeout 18m ./gradlew dependencyCheckUpdate --no-daemon --rerun --stacktrace; then
             ec=$?
             if [ "$ec" -eq 124 ]; then
-              echo "::error::dependencyCheckUpdate timed out after 14m. Warm cache via workflow 'dependency-check-cache' (workflow_dispatch) or wait for nightly schedule."
+              echo "::error::dependencyCheckUpdate timed out after 18m. Warm cache via workflow 'dependency-check-cache' (workflow_dispatch) or wait for nightly schedule."
             fi
             exit "$ec"
           fi
@@ -164,30 +164,23 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      # Assess (cache hit) or Warm (cold) already ran dependencyCheckUpdate; skip duplicate open-check.
+      - name: Dependency vulnerability scan (fail on CVSS ≥ 7)
+        # Analyze in the same job that owns the H2 store — do not ship odc.mv.db to backend-verify.
+        run: ./gradlew dependencyCheckAnalyze --no-daemon --stacktrace
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      - name: Prepare Dependency-Check data for cache
-        run: bash scripts/ci/prepare-dependency-check-cache.sh
-
-      # Same-run handoff: Actions cache is best-effort and often missing in the
-      # next job. Artifacts are guaranteed for jobs in this workflow run.
-      - name: Stage Dependency-Check data for artifact
-        run: |
-          set -euo pipefail
-          src="${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
-          dest="${GITHUB_WORKSPACE}/.ci-nvd/dependency-check-data"
-          mkdir -p "$dest"
-          rsync -a --delete "$src/" "$dest/"
-          du -sh "$dest"
-
-      - name: Upload Dependency-Check data artifact
+      - name: Upload Dependency-Check reports
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: dependency-check-data-v3
-          path: .ci-nvd/dependency-check-data
-          retention-days: 1
-          if-no-files-found: error
-          include-hidden-files: true
+          name: dependency-check-reports
+          path: build/reports/dependency-check/
+          if-no-files-found: ignore
+
+      - name: Prepare Dependency-Check data for cache
+        if: success()
+        run: bash scripts/ci/prepare-dependency-check-cache.sh
 
       - name: Save warmed Dependency-Check data
         if: success()
@@ -215,32 +208,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
-      - name: Download Dependency-Check data artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: dependency-check-data-v3
-          path: ${{ runner.temp }}/dependency-check-data
-
-      - name: Install Dependency-Check data
-        run: |
-          set -euo pipefail
-          dest="${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
-          mkdir -p "$dest"
-          rsync -a --delete "${{ runner.temp }}/dependency-check-data/" "$dest/"
-          bash scripts/ci/verify-dependency-check-data.sh
-
       - name: Error Prone (JavaCompile)
         run: ./gradlew compileJava compileTestJava --no-daemon
 
       - name: Lint (Checkstyle + SpotBugs)
         run: ./gradlew checkstyleMain checkstyleTest spotbugsMain --no-daemon
-
-      - name: Dependency vulnerability scan (fail on CVSS ≥ 7)
-        # --stacktrace: ExceptionCollection details are otherwise swallowed as "Analysis failed."
-        # autoUpdate stays on; nvd.validForHours=24 skips NVD when the warmed DB is usable.
-        run: ./gradlew dependencyCheckAnalyze --no-daemon --stacktrace
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
       - name: Unit + integration tests (Testcontainers + ArchUnit when present)
         run: ./gradlew test --no-daemon
@@ -265,6 +237,14 @@ jobs:
 
       - name: Production build
         run: ./gradlew build --no-daemon
+
+      - name: Download Dependency-Check reports
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dependency-check-reports
+          path: build/reports/dependency-check
 
       - name: Upload backend evidence
         if: always()
