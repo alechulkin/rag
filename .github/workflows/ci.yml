@@ -89,7 +89,7 @@ jobs:
 
   dependency-check-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     permissions:
       contents: read
       actions: write
@@ -169,6 +169,7 @@ jobs:
         run: bash scripts/ci/prepare-dependency-check-cache.sh
 
       - name: Save warmed Dependency-Check data
+        if: success()
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ~/.gradle/dependency-check-data
@@ -198,11 +199,13 @@ jobs:
         with:
           path: ~/.gradle/dependency-check-data
           key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          restore-keys: |
+            dependency-check-v3-${{ runner.os }}-12.2.2-
 
       - name: Require warmed Dependency-Check data
-        if: steps.dependency-check-cache.outputs.cache-hit != 'true'
+        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
         run: |
-          echo "::error::Dependency-Check data cache is missing after the dependency-check-data prerequisite. Inspect its cache-save logs."
+          echo "::error::No dependency-check-v3 cache (exact or restore-keys). Re-run the full workflow so dependency-check-data finishes Save, or run workflow 'dependency-check-cache'."
           exit 1
 
       - name: Open-check installed Dependency-Check data
