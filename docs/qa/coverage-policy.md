@@ -75,4 +75,5 @@ Adjust package prefix (`com.rag`) to match the Gradle `group` chosen in foundati
 
 - Generated code (Flyway, OpenAPI generators if any)
 - `main` application entrypoints and `@Configuration` boilerplate (documented in `build.gradle.kts` jacoco exclusion list)
+- All `*Exception` types (domain hierarchy and module-specific subclasses — thin error carriers, covered by hierarchy/behavior tests without counting toward line thresholds)
 - ArchUnit test classes (count toward test pass, not coverage numerator)
