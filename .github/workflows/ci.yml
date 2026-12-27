@@ -5,7 +5,7 @@
 # Repo is documentation-first (no build files yet). Active gates cover the
 # docs/contract surface per the rag-change-workflow skill + NFR §7.3 (secret
 # scanning) + docs/qa/verification-manifest.json. backend-verify is active
-# from foundation-slice task 2.2; frontend-verify stays commented until task 2.7.
+# from foundation-slice task 2.2; frontend-verify activates with task 2.7.
 
 name: ci
 
@@ -16,7 +16,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # NVD warm can take ~15m; canceling mid-warm never writes a cache/artifact.
+  cancel-in-progress: false
 
 jobs:
   docs-verify:
@@ -87,9 +88,11 @@ jobs:
             openspec/changes/archive/*/evidence/
           if-no-files-found: ignore
 
+  # Warm NVD + run OWASP analyze in ONE job. Copying odc.mv.db across jobs
+  # (cache/artifact/rsync) repeatedly produced MVStore corruption.
   dependency-check-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: write
@@ -103,19 +106,33 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
-      - name: Restore Dependency-Check data
-        id: dependency-check-cache
+      - name: Restore Dependency-Check data (bootstrap)
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ~/.gradle/dependency-check-data
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
           restore-keys: |
-            dependency-check-${{ runner.os }}-12.2.2-
+            dependency-check-v3-${{ runner.os }}-12.2.2-
 
-      # cache-hit is only true on an exact key match. restore-keys hits set
-      # cache-matched-key instead. Empty matched key = cold cache: warm + save.
-      - name: Require NVD API key for cold cache
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
+      - name: Assess Dependency-Check data
+        id: dc-data
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          set +e
+          bash scripts/ci/assess-dependency-check-data.sh
+          ec=$?
+          set -e
+          if [ "$ec" -eq 0 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Using restored bootstrap NVD cache; skipping warm."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Will purge and warm NVD data (expected on first v3 run or corrupt cache)."
+          fi
+
+      - name: Require NVD API key for warm
+        if: steps.dc-data.outputs.ready != 'true'
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
@@ -124,50 +141,54 @@ jobs:
             exit 1
           fi
 
-      - name: Warm missing Dependency-Check data
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
-        timeout-minutes: 15
+      - name: Purge unreadable Dependency-Check data
+        if: steps.dc-data.outputs.ready != 'true'
         run: |
           set -euo pipefail
-          if timeout 14m ./gradlew dependencyCheckUpdate --no-daemon; then
-            exit 0
+          ./gradlew dependencyCheckPurge --no-daemon || true
+          rm -rf "${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
+
+      - name: Warm missing Dependency-Check data
+        if: steps.dc-data.outputs.ready != 'true'
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          if ! timeout 18m ./gradlew dependencyCheckUpdate --no-daemon --rerun --stacktrace; then
+            ec=$?
+            if [ "$ec" -eq 124 ]; then
+              echo "::error::dependencyCheckUpdate timed out after 18m. Warm cache via workflow 'dependency-check-cache' (workflow_dispatch) or wait for nightly schedule."
+            fi
+            exit "$ec"
           fi
-          ec=$?
-          if [ "$ec" -eq 124 ]; then
-            echo "::error::dependencyCheckUpdate timed out after 14m. Warm cache via workflow 'dependency-check-cache' (workflow_dispatch) or wait for nightly schedule."
-          fi
-          exit "$ec"
+          bash scripts/ci/verify-dependency-check-data.sh
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      - name: Snapshot Dependency-Check data (stable for caching)
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
-        run: |
-          set -euo pipefail
-          snap=/tmp/dependency-check-data-snapshot
-          mkdir -p "$snap"
-          # odc.update.lock can disappear mid-copy while H2 settles; rsync then
-          # exits 24 ("vanished"). Exclude locks and tolerate 24 on a second pass.
-          snapshot() {
-            local ec=0
-            rsync -a --delete \
-              --exclude 'odc.update.lock' \
-              --exclude '*.lock' \
-              ~/.gradle/dependency-check-data/ "$snap"/ || ec=$?
-            if [ "$ec" -eq 0 ] || [ "$ec" -eq 24 ]; then
-              return 0
-            fi
-            return "$ec"
-          }
-          snapshot
-          snapshot
+      - name: Dependency vulnerability scan (fail on CVSS ≥ 7)
+        # Analyze in the same job that owns the H2 store — do not ship odc.mv.db to backend-verify.
+        run: ./gradlew dependencyCheckAnalyze --no-daemon --stacktrace
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+      - name: Upload Dependency-Check reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dependency-check-reports
+          path: build/reports/dependency-check/
+          if-no-files-found: ignore
+
+      - name: Prepare Dependency-Check data for cache
+        if: success()
+        run: bash scripts/ci/prepare-dependency-check-cache.sh
 
       - name: Save warmed Dependency-Check data
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
+        if: success()
+        continue-on-error: true
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
-          path: /tmp/dependency-check-data-snapshot
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
 
   backend-verify:
     needs: dependency-check-data
@@ -187,37 +208,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
-      - name: Restore warmed Dependency-Check data
-        id: dependency-check-cache
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: /tmp/dependency-check-data-snapshot
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
-          restore-keys: |
-            dependency-check-${{ runner.os }}-12.2.2-
-
-      - name: Require warmed Dependency-Check data
-        if: steps.dependency-check-cache.outputs.cache-matched-key == ''
-        run: |
-          echo "::error::Dependency-Check data cache is missing after the dependency-check-data prerequisite. Inspect its cache-save logs."
-          exit 1
-
-      - name: Install warmed Dependency-Check data
-        run: |
-          set -euo pipefail
-          mkdir -p ~/.gradle/dependency-check-data
-          rsync -a --delete /tmp/dependency-check-data-snapshot/ ~/.gradle/dependency-check-data/
-
       - name: Error Prone (JavaCompile)
         run: ./gradlew compileJava compileTestJava --no-daemon
 
       - name: Lint (Checkstyle + SpotBugs)
         run: ./gradlew checkstyleMain checkstyleTest spotbugsMain --no-daemon
-
-      - name: Dependency vulnerability scan (fail on CVSS ≥ 7)
-        run: ./gradlew dependencyCheckAnalyze --no-daemon
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
       - name: Unit + integration tests (Testcontainers + ArchUnit when present)
         run: ./gradlew test --no-daemon
@@ -243,6 +238,14 @@ jobs:
       - name: Production build
         run: ./gradlew build --no-daemon
 
+      - name: Download Dependency-Check reports
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dependency-check-reports
+          path: build/reports/dependency-check
+
       - name: Upload backend evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -258,42 +261,51 @@ jobs:
           if-no-files-found: ignore
 
   # ---------------------------------------------------------------------------
-  # frontend-verify — ENABLE when frontend/package-lock.json lands (task 2.7).
+  # frontend-verify — active once frontend/package-lock.json exists (task 2.7).
   # ---------------------------------------------------------------------------
-  # frontend-verify:
-  #   runs-on: ubuntu-latest
-  #   timeout-minutes: 10
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: actions/setup-node@v4
-  #       with:
-  #         node-version: 22
-  #         cache: npm
-  #         cache-dependency-path: frontend/package-lock.json
-  #     - run: npm ci
-  #       working-directory: frontend
-  #     - name: Lint
-  #       run: npm run lint
-  #       working-directory: frontend
-  #     - name: Typecheck
-  #       run: npx tsc --noEmit
-  #       working-directory: frontend
-  #     - name: Unit tests + coverage
-  #       run: npm run test:coverage
-  #       working-directory: frontend
-  #     - name: Install Playwright browsers
-  #       run: npx playwright install --with-deps chromium
-  #       working-directory: frontend
-  #     - name: E2E tests
-  #       run: npm run test:e2e
-  #       working-directory: frontend
-  #     - name: Build
-  #       run: npm run build
-  #       working-directory: frontend
-  #     - name: Upload E2E report
-  #       if: always()
-  #       uses: actions/upload-artifact@v4
-  #       with:
-  #         name: playwright-report
-  #         path: frontend/playwright-report/
-  #         if-no-files-found: ignore
+  frontend-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+        working-directory: frontend
+
+      - name: Lint
+        run: npm run lint
+        working-directory: frontend
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+        working-directory: frontend
+
+      - name: Unit tests + coverage
+        run: npm run test:coverage
+        working-directory: frontend
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        working-directory: frontend
+
+      - name: E2E tests
+        run: npm run test:e2e
+        working-directory: frontend
+
+      - name: Build
+        run: npm run build
+        working-directory: frontend
+
+      - name: Upload E2E report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          if-no-files-found: ignore

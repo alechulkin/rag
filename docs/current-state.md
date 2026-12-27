@@ -2,6 +2,56 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2026-12-26T16:40:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T16:40:00+02:00
+- **What was done by agent:**
+  - Opened branch `spring-boot-4-upgrade` off `start-of-codex-migration` and upgraded to Spring Boot **4.2.1** (Framework 7.1.1 / Security 7.2.1)
+  - Raised Gradle wrapper to **8.14.9**; adopted Boot 4 modular starters (`webmvc`, `flyway`, test starters)
+  - Updated smoke-test auto-configure exclude class names for Boot 4 packages
+  - Added OpenSpec change `spring-boot-4-upgrade`
+- **Current state:** `./gradlew test build` passes locally. Task 2.3 (CI dependency-check on warmed NVD cache) still pending confirmation.
+- **Next steps:** Open PR from `spring-boot-4-upgrade` into `start-of-codex-migration`; verify `backend-verify` dependency-check green on GitHub.
+
+## 2026-12-26T14:20:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T14:20:00+02:00
+- **What was done by agent:**
+  - Bumped embedded Tomcat override to 10.1.59 in `build.gradle.kts` (August 2026 Tomcat CVE cluster on 10.1.57)
+  - Removed obsolete CVE-2026-66299 suppression tied to Tomcat 10.1.57
+- **Current state:** Tomcat-related dependency-check findings should clear; Spring Framework 6.2.19 / Boot 3.5.16 CVEs may still fail `dependencyCheckAnalyze` until Boot 4 or enterprise patches.
+- **Next steps:** Re-run CI `backend-verify`; plan Spring Boot 4 upgrade separately if Spring CVEs remain.
+
+## 2026-12-26T14:05:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T14:05:00+02:00
+- **What was done by agent:**
+  - Added tooling Spec DoD artifact `docs/specs/tooling_Codex_Harness_Migration_Spec.md` (OpenSpec validate + docs/ review with conflicts C1–C6 reported, not silently patched)
+  - Linked Spec DoD into OpenSpec `codex-harness-migration` proposal/design/tasks/evidence
+- **Current state:** Branch supports PR Spec checkbox for docs/tooling; product DoD rows remain N/A. Task 4.2 (fresh Codex session) still open.
+- **Next steps:** Push to PR head `start-of-codex-migration-merge-main`; tick Spec on PR after validate evidence; keep other DoD boxes N/A/unchecked as applicable.
+
+## 2026-12-26T13:50:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T13:50:00+02:00
+- **What was done by agent:**
+  - Moved Codex-only technique skills (`rag-tdd`, `rag-debug`, `rag-verify`, `rag-discovery`, `rag-review`, `ponytail-review`) from `.agents/skills/` to `.codex/skills/`
+  - Updated `AGENTS.md` and `docs/qa/harness-sources.md` so Grok Build uses `.cursor/` skills and agents while Codex uses `.codex/skills/` for those techniques
+- **Current state:** Shared platform skills remain in `.agents/skills/`. Grok Build should no longer catalog the migrated `rag-*` twins. Codex behavioral acceptance still pending.
+- **Next steps:** Fresh Codex session skill discovery check; optional Grok Build session confirm reduced skill overlap.
+
+## 2026-12-26T11:51:51+02:00
+
+- **Timestamp of last agent action:** 2026-12-26T11:51:51+02:00
+- **What was done by agent:**
+  - Created OpenSpec change `codex-harness-migration` for the tooling-only migration; left `foundation-slice` unchanged
+  - Replaced the untracked broad Superpowers wrapper with `rag-tdd`, `rag-debug` and `rag-verify`; kept Pocock discovery and separate review adaptations
+  - Made `ponytail-review` explicit-only and updated `AGENTS.md`, `rag-change-workflow` and source attribution for OpenSpec-first routing
+  - Ran OpenSpec strict validation, OpenAPI lint, documentation checks, YAML frontmatter validation and diff hygiene; recorded exact outcomes in the change evidence
+- **Current state:** OpenSpec and existing CI gates remain authoritative. Cursor files and third-party hooks are untouched. Fresh-session behavior and active plugin inventory are still unverified.
+- **Next steps:** Run the six fresh-session scenarios in `openspec/changes/codex-harness-migration/evidence/harness-validation.md`; obtain a separate read-only review; clean up Cursor only after acceptance.
+- **Open questions / blockers:** `codex plugin list --json` stalled; the bundled skill validator lacks PyYAML, so Ruby YAML parsing was used. Slice G4 checks currently skip changes without red/green evidence.
+
 ## 2026-08-26T21:50:00+03:00
 
 - **Timestamp of last agent action:** 2026-08-26T21:50:00+03:00

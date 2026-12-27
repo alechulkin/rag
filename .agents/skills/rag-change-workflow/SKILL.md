@@ -12,7 +12,7 @@ When this skill is active, output 🤖 at the start of the response.
 For changes touching security, schema, RAG behavior, architecture, or >3 files:
 
 1. Read governing BRD/NFR/PRD/ADR sections first.
-2. Plan before editing; state assumptions and open decisions.
+2. Use the existing OpenSpec change plan and task list; state assumptions and open decisions there.
 3. Implement the smallest coherent vertical slice.
 4. Update `openapi/`, ADRs, or architecture docs when contracts or decisions change — new architectural decisions require a new ADR in `docs/adr/`, never silent edits to accepted ones.
 5. No opportunistic refactoring of unrelated files.
@@ -23,9 +23,9 @@ For changes touching security, schema, RAG behavior, architecture, or >3 files:
 Canonical gate list: `docs/qa/verification-manifest.json`.
 CI mirror: `.github/workflows/ci.yml` (`docs-verify`).
 
-No build files exist yet. Once implementation starts, the build tool
-config in the repository is authoritative (Gradle expected per
-Module_Boundaries). Until then, doc changes are verified by:
+Gradle and frontend build files exist. Select focused commands from the
+verification manifest and run the applicable backend or frontend CI checks
+for changed code. For documentation and contract changes, run:
 
 ```bash
 node scripts/check-verification-manifest.mjs

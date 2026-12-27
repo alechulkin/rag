@@ -8,7 +8,7 @@ plugins {
     id("org.owasp.dependencycheck") version "12.2.2"
     id("net.ltgt.errorprone") version "4.1.0"
     id("org.cyclonedx.bom") version "2.2.0"
-    id("org.springframework.boot") version "3.5.16"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -26,12 +26,7 @@ repositories {
 }
 
 extra["commons-lang3.version"] = "3.20.0"
-extra["httpclient5.version"] = "5.6.4"
-extra["httpcore5.version"] = "5.4.3"
-extra["jackson-bom.version"] = "2.21.5"
-extra["log4j2.version"] = "2.25.5"
 extra["postgresql.version"] = "42.7.12"
-extra["tomcat.version"] = "10.1.57"
 
 dependencyManagement {
     imports {
@@ -40,14 +35,13 @@ dependencyManagement {
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
 
-    implementation("org.flywaydb:flyway-core")
-    implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
     implementation("com.pgvector:pgvector:0.1.6")
 
@@ -57,7 +51,8 @@ dependencies {
     add("checkstyle", "commons-beanutils:commons-beanutils:1.11.0")
     add("checkstyle", "org.codehaus.plexus:plexus-utils:3.6.1")
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-security-test")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.4.0")
     testImplementation("org.testcontainers:junit-jupiter")
     testImplementation("org.testcontainers:postgresql")
@@ -89,9 +84,14 @@ tasks.withType<com.github.spotbugs.snom.SpotBugsTask>().configureEach {
 
 dependencyCheck {
     format = "ALL"
+    data.directory.set(
+        gradle.gradleUserHomeDir.resolve("dependency-check-data").absolutePath,
+    )
     outputDirectory = layout.buildDirectory.dir("reports/dependency-check").get().asFile
     nvd.apiKey = System.getenv("NVD_API_KEY") ?: ""
     nvd.maxRetryCount = 5
+    // NVD throttles unauthenticated / bursty clients with HTTP 429; space requests.
+    nvd.delay = 4000
     nvd.validForHours = 24
     failBuildOnCVSS = 7.0f
     failBuildOnUnusedSuppressionRule = true
