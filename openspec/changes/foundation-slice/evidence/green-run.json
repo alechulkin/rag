@@ -1,0 +1,7 @@
+{
+  "exitCode": 0,
+  "failingTests": [],
+  "gitHead": "33d863bdacccf8320bbbd6241a891d68855eed17",
+  "timestamp": "2026-09-10T20:09:21Z",
+  "command": "./gradlew test spotbugsMain --no-daemon"
+}

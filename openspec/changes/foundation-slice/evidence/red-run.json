@@ -1,0 +1,9 @@
+{
+  "exitCode": 1,
+  "failingTests": [
+    "spotbugsMain:com.company.rag.policy.access.AllowedFilterSet:EI_EXPOSE_REP"
+  ],
+  "gitHead": "17cdb483b235f3324e33a4db353bc301058c4793",
+  "timestamp": "2026-09-10T20:07:00Z",
+  "command": "./gradlew spotbugsMain --no-daemon"
+}
