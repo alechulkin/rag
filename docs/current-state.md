@@ -2,6 +2,16 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2026-12-27T14:35:00+02:00
+
+- **Timestamp of last agent action:** 2026-12-27T14:35:00+02:00
+- **What was done by agent:**
+  - Backfilled G4 evidence for **foundation-slice** (PR #10): `evidence/red-run.json` @ `17cdb48` (SpotBugs red), `evidence/green-run.json` @ `33d863b`
+  - Added `evidence/g4-pr10-backfill.md` documenting red was `spotbugsMain`, not failing unit tests at that SHA
+- **Current state:** `node scripts/check-slice-gates.mjs --slice foundation-slice` should pass handoff + red/green; no remediation ledger (no tracked review findings).
+- **Next steps:** Continue foundation-slice After plan (ArchUnit task 4+, archive when complete).
+- **Open questions / blockers:** none
+
 ## 2026-12-26T16:40:00+02:00
 
 - **Timestamp of last agent action:** 2026-12-26T16:40:00+02:00
