@@ -31,9 +31,9 @@ jobs:
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ~/.gradle/dependency-check-data
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
           restore-keys: |
-            dependency-check-${{ runner.os }}-12.2.2-
+            dependency-check-v3-${{ runner.os }}-12.2.2-
 
       - name: Require NVD API key
         env:
@@ -45,33 +45,20 @@ jobs:
           fi
 
       - name: Refresh Dependency-Check data
-        run: ./gradlew dependencyCheckUpdate --no-daemon
+        run: |
+          set -euo pipefail
+          ./gradlew dependencyCheckPurge --no-daemon || true
+          rm -rf "${GRADLE_USER_HOME:-$HOME/.gradle}/dependency-check-data"
+          ./gradlew dependencyCheckUpdate --no-daemon --rerun
+          bash scripts/ci/verify-dependency-check-data.sh
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      - name: Snapshot Dependency-Check data (stable for caching)
-        run: |
-          set -euo pipefail
-          snap=/tmp/dependency-check-data-snapshot
-          mkdir -p "$snap"
-          # odc.update.lock can disappear mid-copy while H2 settles; rsync then
-          # exits 24 ("vanished"). Exclude locks and tolerate 24 on a second pass.
-          snapshot() {
-            local ec=0
-            rsync -a --delete \
-              --exclude 'odc.update.lock' \
-              --exclude '*.lock' \
-              ~/.gradle/dependency-check-data/ "$snap"/ || ec=$?
-            if [ "$ec" -eq 0 ] || [ "$ec" -eq 24 ]; then
-              return 0
-            fi
-            return "$ec"
-          }
-          snapshot
-          snapshot
+      - name: Prepare Dependency-Check data for cache
+        run: bash scripts/ci/prepare-dependency-check-cache.sh
 
       - name: Save refreshed Dependency-Check data
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
-          path: /tmp/dependency-check-data-snapshot
-          key: dependency-check-${{ runner.os }}-12.2.2-${{ github.run_id }}
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-v3-${{ runner.os }}-12.2.2-${{ github.run_id }}
