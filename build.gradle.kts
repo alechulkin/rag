@@ -112,6 +112,11 @@ tasks.withType<Test> {
     finalizedBy(tasks.jacocoTestReport)
 }
 
+val jacocoCoverageExcludes = listOf(
+    "**/RagPlatformApplication.class",
+    "**/*Exception.class",
+)
+
 tasks.jacocoTestReport {
     dependsOn(tasks.test)
     reports {
@@ -122,7 +127,7 @@ tasks.jacocoTestReport {
         files(
             classDirectories.files.map { tree ->
                 fileTree(tree) {
-                    exclude("**/RagPlatformApplication.class")
+                    jacocoCoverageExcludes.forEach { exclude(it) }
                 }
             },
         ),
