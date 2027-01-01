@@ -2,6 +2,73 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2027-01-01T22:37:09+02:00
+
+- **Timestamp of last agent action:** 2027-01-01T22:37:09+02:00
+- **What was done by agent:**
+  - Packaged the independent Block 5 Grok Build behavioral verdict (**ACCEPT**, advisory) into `openspec/changes/codex-harness-migration/evidence/grok-build-behavioral-validation-2027-01-01.md`
+  - Opened tooling remediation ledger FIND-001 (MEDIUM, attempt 1) as **fixed**, citing the fresh packaging correction-check output in that evidence file; reviewer `independent-block-5-astra-assessment`
+  - Did not stage, commit, push, edit skills/hooks/workflows/source, check off tasks, archive, or start foundation 4.1
+- **Current state:** Working tree still holds the uncommitted harness cleanup plus packaging evidence/ledger/handoff notes. Behavioral ACCEPT is advisory only. Ledger FIND-001 is fixed by durable evidence reference, not by HEAD. Packaging readiness still needs proposed-candidate review, hosted CI, and human approval. Active application work remains **foundation-slice** During, 17/69, next task **4.1**. `codex-harness-migration` remains superseded with task 4.2 unchecked and unarchived.
+- **Next steps:** Review the proposed packaging inventory; run hosted CI on the candidate; obtain applicable human review. Continue foundation task 4.1 only on the application branch.
+- **Open questions / blockers:** Hosted CI and human approval are still outstanding. Index fingerprint from Block 5 was not reproduced by local hash methods; seven reviewed file hashes and tracked/untracked aggregate fingerprints matched. Ordinary docs link checker still skips `.agents`, `.cursor`, `.claude`, and `.codex`.
+
+## 2027-01-01T20:20:23+02:00
+
+- **Timestamp of last agent action:** 2027-01-01T20:20:23+02:00
+- **What was done by agent:**
+  - Corrected OpenSpec archive/apply routing (F-02) and pinned CLI resolution (F-06) on the existing uncommitted harness cleanup
+  - Added `scripts/resolve-openspec.mjs` and a local stub/route check; left `generatedBy` at `1.6.0`; corrected Caveman help so it no longer advertises unavailable slash commands
+  - Did not stage, commit, push, archive, check off tasks, fetch packages, or start foundation task 4.1
+- **Current state:** Working tree still holds the earlier uncommitted harness cleanup plus this routing delta. Active application work remains **foundation-slice** During, 17/69, next task **4.1**. `codex-harness-migration` remains superseded with task 4.2 unchecked.
+- **Next steps:** Independent recheck of F-02 and F-06. This maker session does not accept its own remediation. Continue foundation task 4.1 only on the application branch after that recheck.
+- **Open questions / blockers:** Ordinary docs link checker still skips `.agents`, `.cursor`, `.claude`, and `.codex`. Bare PATH `openspec` remains 1.6.0. CI still uses pinned `npx --yes @fission-ai/openspec@1.7.0`.
+
+## 2027-01-01T19:50:12+02:00
+
+- **Timestamp of last agent action:** 2027-01-01T19:50:12+02:00
+- **What was done by agent:**
+  - Enrolled the offline Dependency-Check helper regressions in `docs-verify` and the verification manifest (17 → 19 gates)
+  - Tightened traceability ID parsing, docs vs full report modes, G4 behavioral-claim checks, and JaCoCo aggregate `LINE` enforcement
+  - Did not stage, commit, push, modify foundation-slice tasks, or reactivate the superseded Codex harness change
+- **Current state:** Working tree still holds earlier uncommitted harness and B1/B1.1 remediations plus this verification-tooling delta. Active application work remains **foundation-slice** During, 17/69, next task **4.1**. Full `@trace` coverage and audit acceptance tests remain open.
+- **Next steps:** Independent recheck of this delta. Live GitHub Actions execution of the new `docs-verify` steps is pending. Continue foundation task 4.1 on the application branch.
+- **Open questions / blockers:** Solo-approval waiver vs non-author human approval needs an owner decision. `open-dependency-check-data.sh` has no active CI consumer; retirement is a separate decision. CODEOWNERS is still `@OWNER`. Remote branch protection was not inspected.
+
+## 2027-01-01T19:45:00+02:00
+
+- **Timestamp of last agent action:** 2027-01-01T19:45:00+02:00
+- **What was done by agent:**
+  - Instruction-only remediation (BA-01, BA-02, BA-03, F-10, reviewer routing, review publication guards) on top of the existing uncommitted harness cleanup
+  - Shared source is `docs/qa/openspec-execution.md`; skills/commands now point there instead of duplicating rule sets
+  - Did not reset, stash, commit, push, or edit product code, CI, application tasks, or historical evidence
+- **Current state:** Working tree still has the earlier cleanup plus the 18:50 remediation plus this instruction delta. Active application work remains **foundation-slice** During, 17/69, next task **4.1**. `codex-harness-migration` task 4.2 remains unchecked. This maker session does not accept its own remediation.
+- **Next steps:** Independent recheck of these instruction changes. Fresh-session Grok Build behavioral validation is still pending. Continue foundation task 4.1 on the appropriate application branch, not as part of this harness delta.
+- **Open questions / blockers:** Harness cleanup is not independently accepted. Nested `.cursor/rules/*.md` files are ignored by the Agents Window rules loader; `.claude/rules/` are intentional invariants that also are not auto-attached. Handoff freshness still checks timestamp and slice name only, not lifecycle phase.
+
+## 2027-01-01T18:50:00+02:00
+
+- **Timestamp of last agent action:** 2027-01-01T18:50:00+02:00
+- **What was done by agent:**
+  - Remediated independent harness-review findings on `chore/agent-harness-cleanup`
+  - Recorded Grok Build as the sole required harness and superseded `codex-harness-migration` without checking task 4.2
+  - Aligned OpenSpec apply/archive entry points, removed competing mandatory planning, and made ordinary review read-only
+  - Moved portable `rag-*` and `ponytail-review` skills to `.agents/skills/` and retired `.codex/`
+- **Current state:** Working tree still has uncommitted harness cleanup plus remediation. Active application work remains **foundation-slice** in the **During** phase. OpenSpec progress is 17/69 complete, 52 remaining. Next pending task is **4.1** (first ArchUnit wall). Nine ArchUnit tasks 4.1–4.9 are pending. `codex-harness-migration` task 4.2 remains unchecked.
+- **Next steps:** Continue **foundation-slice** During plan at task 4.1. Do not start the After plan, synchronization, or archival. Independent recheck of the harness remediation is still required. Fresh-session Grok Build behavioral validation is pending.
+- **Open questions / blockers:** Harness cleanup is not independently accepted. Nested `.cursor/rules/*.md` files are ignored by the Agents Window rules loader. Handoff freshness still checks timestamp and slice name only, not lifecycle phase.
+
+## 2027-01-01T16:30:00+02:00
+
+- **Timestamp of last agent action:** 2027-01-01T16:30:00+02:00
+- **What was done by agent:**
+  - Audited the Grok Build engineering harness and removed unused ECC commands, unregistered hook scripts, Vercel deploy, manufacturing scheduling, MCP-server authoring skill, and FastAPI rules
+  - Adapted `tdd-workflow`, `gradle-build`, and coverage commands so OpenSpec owns planning and NFR coverage policy owns thresholds
+  - Left `.codex/skills/`, OpenSpec changes, CI gates, Java/Python/React skills, Caveman, and registered safety hooks in place
+- **Current state:** Working tree has uncommitted harness cleanup on `chore/agent-harness-cleanup`. Active application work remains **foundation-slice**. `codex-harness-migration` task 4.2 remains open. `.cursor/` OpenSpec and language skills were not removed.
+- **Next steps:** Human review of the cleanup diff; continue **foundation-slice** After plan; optional fresh Grok Build session to confirm skill catalog; do not archive Codex migration until task 4.2.
+- **Open questions / blockers:** Codex migration still requires a fresh Codex session before any broader Cursor retirement. Nested `.cursor/rules/*.md` files are ignored by the Agents Window rules loader.
+
 ## 2026-12-27T14:35:00+02:00
 
 - **Timestamp of last agent action:** 2026-12-27T14:35:00+02:00
