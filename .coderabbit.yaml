@@ -137,7 +137,7 @@ reviews:
 
         Review them as Agentic Engineering artifacts, not as product code.
 
-    - path: "{.cursor,.codex,.agents}/skills/**"
+    - path: "{.cursor,.agents}/skills/**"
       instructions: >-
         Review these files as reusable Agentic Engineering workflow artifacts,
         not as product code.

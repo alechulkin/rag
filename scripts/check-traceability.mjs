@@ -9,7 +9,12 @@
  *
  * Usage:
  *   node scripts/check-traceability.mjs [--phase docs|full] [--write]
- *   node scripts/check-traceability.mjs --check-fresh [--phase docs|full]
+ *   node scripts/check-traceability.mjs --check-fresh [--phase docs]
+ *   node scripts/check-traceability.mjs --phase full [--stdout-only]
+ *   node scripts/check-traceability.mjs --root <fixture-root> ...
+ *
+ * Phase docs owns docs/qa/traceability-report.md.
+ * Phase full is a non-writing test-tag check and never rewrites the docs report.
  */
 import {
   readFileSync,
@@ -22,14 +27,34 @@ import {
 import { join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const args = process.argv.slice(2);
+const rootIdx = args.indexOf('--root');
+const ROOT =
+  rootIdx >= 0 && args[rootIdx + 1]
+    ? resolve(args[rootIdx + 1])
+    : resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PLAN = join(ROOT, 'docs/mvp-capability-plan.md');
-const REPORT = join(ROOT, 'docs/qa/traceability-report.md');
+const DOCS_REPORT = join(ROOT, 'docs/qa/traceability-report.md');
 const CHANGES_DIR = join(ROOT, 'openspec/changes');
 const ARCHIVE_DIR = join(CHANGES_DIR, 'archive');
 
 const ROW_ID_RE =
   /\b(FND-\d+|ING-AC\d+|SRCH-AC\d+|CHAT-AC\d+|EVAL-AC\d+|ADM-AC\d+|OBS-AC\d+|RET-(?:DOC|CHAT|AUDIT))\b/g;
+const SHORTHAND_RE = /\b(?:OBS|ING|SRCH|CHAT|EVAL|ADM)-AC\d+(?:\/\d+)+\b/g;
+
+const FOUNDATION_REQUIRED_IDS = [
+  'FND-1',
+  'FND-2',
+  'FND-3',
+  'FND-4',
+  'FND-5',
+  'FND-6',
+  'FND-7',
+  'FND-8',
+  'OBS-AC1',
+  'OBS-AC7',
+  'OBS-AC8',
+];
 
 const SLICE_NUM_TO_CHANGE = {
   1: { change: 'foundation-slice', label: 'foundation' },
@@ -40,7 +65,6 @@ const SLICE_NUM_TO_CHANGE = {
   6: { change: 'hardening-slice', label: 'hardening' },
 };
 
-const args = process.argv.slice(2);
 const phase = args.includes('--phase')
   ? args[args.indexOf('--phase') + 1]
   : 'docs';
@@ -49,8 +73,7 @@ const sliceArg = args.includes('--slice')
   : null;
 const checkFresh = args.includes('--check-fresh');
 const stdoutOnly = args.includes('--stdout-only');
-// --check-fresh must never rewrite the report (that made CI freshness a no-op).
-const writeReport = args.includes('--write') || (!checkFresh && !stdoutOnly);
+const writeFull = args.includes('--write-full');
 
 if (!['docs', 'full'].includes(phase)) {
   console.error('Invalid --phase; use docs or full');
@@ -61,6 +84,32 @@ if (args.includes('--slice') && !sliceArg) {
   console.error('Usage: node scripts/check-traceability.mjs --slice <slice>');
   process.exit(1);
 }
+
+if (phase === 'full' && args.includes('--write')) {
+  console.error(
+    'phase full does not rewrite docs/qa/traceability-report.md; omit --write or pass --stdout-only',
+  );
+  process.exit(1);
+}
+
+if (phase === 'docs' && writeFull) {
+  console.error('--write-full is only valid with --phase full');
+  process.exit(1);
+}
+
+if (phase === 'full' && checkFresh) {
+  console.error(
+    'phase full is a non-writing @trace check; --check-fresh applies only to the docs report',
+  );
+  process.exit(1);
+}
+
+// Docs phase keeps the historical default write unless --check-fresh/--stdout-only.
+// Full phase never writes the tracked docs report.
+const writeDocsReport =
+  phase === 'docs' &&
+  (args.includes('--write') || (!checkFresh && !stdoutOnly));
+const writeFullReport = phase === 'full' && writeFull;
 
 function walk(dir, pred) {
   const out = [];
@@ -120,17 +169,18 @@ function readSpecTexts(changeDir) {
 }
 
 function findTestTraces() {
-  const patterns = [
-    join(ROOT, 'src'),
-    join(ROOT, 'frontend'),
-  ];
+  const patterns = [join(ROOT, 'src'), join(ROOT, 'frontend')];
   const traces = new Map();
   for (const base of patterns) {
-    for (const file of walk(base, (p) =>
-      /Test\.java$/.test(p) || /\.(test|spec)\.(ts|tsx|js|jsx)$/.test(p),
+    for (const file of walk(
+      base,
+      (p) =>
+        /Test\.java$/.test(p) || /\.(test|spec)\.(ts|tsx|js|jsx)$/.test(p),
     )) {
       const text = readFileSync(file, 'utf8');
-      for (const m of text.matchAll(/@trace\s+(FND-\d+|ING-AC\d+|SRCH-AC\d+|CHAT-AC\d+|EVAL-AC\d+|ADM-AC\d+|OBS-AC\d+|RET-(?:DOC|CHAT|AUDIT))/g)) {
+      for (const m of text.matchAll(
+        /@trace\s+(FND-\d+|ING-AC\d+|SRCH-AC\d+|CHAT-AC\d+|EVAL-AC\d+|ADM-AC\d+|OBS-AC\d+|RET-(?:DOC|CHAT|AUDIT))/g,
+      )) {
         const id = m[1];
         if (!traces.has(id)) traces.set(id, []);
         traces.get(id).push(relative(ROOT, file));
@@ -158,7 +208,20 @@ function sliceMatches(slice, input) {
   return [...candidates].some((c) => c.toLowerCase() === v.toLowerCase());
 }
 
+if (!existsSync(PLAN)) {
+  console.error(`missing ${relative(ROOT, PLAN) || PLAN}`);
+  process.exit(1);
+}
+
 const planText = readFileSync(PLAN, 'utf8');
+const shorthand = [...new Set(planText.match(SHORTHAND_RE) ?? [])];
+if (shorthand.length) {
+  console.error(
+    `plan uses collapsed acceptance-criteria shorthand (${shorthand.join(', ')}); write explicit IDs such as OBS-AC1, OBS-AC7, OBS-AC8`,
+  );
+  process.exit(1);
+}
+
 let slices = parsePlanMatrix(planText);
 if (sliceArg) {
   const filtered = slices.filter((s) => sliceMatches(s, sliceArg));
@@ -173,6 +236,18 @@ if (sliceArg) {
 }
 
 const failures = [];
+const foundation = slices.find((s) => s.change === 'foundation-slice');
+if (foundation) {
+  const missingRequired = FOUNDATION_REQUIRED_IDS.filter(
+    (id) => !foundation.ids.includes(id),
+  );
+  if (missingRequired.length) {
+    failures.push(
+      `foundation-slice: required row IDs missing from plan parse — ${missingRequired.join(', ')}`,
+    );
+  }
+}
+
 const testTraces = phase === 'full' ? findTestTraces() : null;
 const lines = [
   '# Traceability Report',
@@ -210,10 +285,14 @@ for (const slice of slices) {
     failures.push(
       `${change}: missing in specs — ${missingInSpecs.join(', ')}`,
     );
-    lines.push(`Status: **FAIL** — ${missingInSpecs.length} row ID(s) not cited in \`specs/**/spec.md\`${locNote}.`);
+    lines.push(
+      `Status: **FAIL** — ${missingInSpecs.length} row ID(s) not cited in \`specs/**/spec.md\`${locNote}.`,
+    );
     lines.push(`Missing: ${missingInSpecs.join(', ')}`);
   } else {
-    lines.push(`Status: **pass** — all ${slice.ids.length} row ID(s) cited in delta specs${locNote}.`);
+    lines.push(
+      `Status: **pass** — all ${slice.ids.length} row ID(s) cited in delta specs${locNote}.`,
+    );
   }
   lines.push(`Row IDs: ${slice.ids.join(', ') || 'none'}`);
   lines.push('');
@@ -241,19 +320,25 @@ for (const slice of slices) {
 
 lines.push('## Summary');
 lines.push('');
-lines.push(failures.length === 0 ? '**0 failure(s)**' : `**${failures.length} failure(s)**`);
+lines.push(
+  failures.length === 0 ? '**0 failure(s)**' : `**${failures.length} failure(s)**`,
+);
 if (failures.length) {
   for (const f of failures) lines.push(`- ${f}`);
 }
 
 const report = `${lines.join('\n')}\n`;
 
+if (stdoutOnly || phase === 'full') {
+  process.stdout.write(report);
+}
+
 if (checkFresh) {
-  if (!existsSync(REPORT)) {
+  if (!existsSync(DOCS_REPORT)) {
     console.error('traceability-report.md missing; run with --write first');
     process.exit(1);
   }
-  const committed = readFileSync(REPORT, 'utf8');
+  const committed = readFileSync(DOCS_REPORT, 'utf8');
   const normalize = (s) =>
     s.replace(/^Generated: .+$/m, 'Generated: <timestamp>');
   if (normalize(committed) !== normalize(report)) {
@@ -263,10 +348,17 @@ if (checkFresh) {
   console.log('traceability report fresh');
 }
 
-if (writeReport) {
+if (writeDocsReport) {
   mkdirSync(join(ROOT, 'docs/qa'), { recursive: true });
-  writeFileSync(REPORT, report);
-  console.log(`wrote ${relative(ROOT, REPORT)}`);
+  writeFileSync(DOCS_REPORT, report);
+  console.log(`wrote ${relative(ROOT, DOCS_REPORT)}`);
+}
+
+if (writeFullReport) {
+  const fullPath = join(ROOT, 'docs/qa/traceability-report.full.md');
+  mkdirSync(join(ROOT, 'docs/qa'), { recursive: true });
+  writeFileSync(fullPath, report);
+  console.log(`wrote ${relative(ROOT, fullPath)}`);
 }
 
 if (failures.length > 0) {

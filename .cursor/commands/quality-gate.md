@@ -13,7 +13,18 @@ Run the **minimum trusted loop** for this repository. Authoritative list:
 node scripts/hooks/quality-gate.js
 ```
 
-If traceability is stale, regenerate and commit:
+Read-only investigation: use the non-writing freshness check only:
+
+```bash
+node scripts/check-traceability.mjs --check-fresh
+```
+
+That is documentation freshness, not full `--phase full` `@trace` coverage.
+Skip `--write` and other generators. Inspect script side effects before
+running any other flag. Isolated copies only when the request permits them.
+
+If traceability is stale **and** the session is allowed to write, regenerate
+and commit:
 
 ```bash
 node scripts/check-traceability.mjs --write

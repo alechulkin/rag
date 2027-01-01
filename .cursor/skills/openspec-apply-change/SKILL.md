@@ -12,7 +12,18 @@ metadata:
 
 Implement tasks from an OpenSpec change.
 
-**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`). Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
+Follow `docs/qa/openspec-execution.md`. A required proof that fails, is
+skipped, or is unavailable leaves the affected task open. If the user
+scoped the request to one task, stop at that task's boundary.
+
+**CLI resolution:** Before any OpenSpec lifecycle call, run
+`node scripts/resolve-openspec.mjs`. Under no-install or offline
+constraints, add `--constrained`. Use only the printed invocation,
+written below as `<openspec>`, for every later lifecycle call. If
+resolution reports BLOCKED, stop dependent operations, report the
+expected and observed versions, and continue only safe static inspection.
+
+**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `<openspec> store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`). Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
 
 **Input**: Optionally specify a change name. If omitted, check if it can be inferred from conversation context. If vague or ambiguous you MUST prompt for available changes.
 
@@ -22,14 +33,20 @@ Implement tasks from an OpenSpec change.
 
    If a name is provided, use it. Otherwise:
    - Infer from conversation context if the user mentioned a change
-   - Auto-select if only one active change exists
-   - If ambiguous, run `openspec list --json` to get available changes and use the **AskUserQuestion tool** to let the user select
+   - Auto-select only if exactly one eligible active change exists after
+     superseded and abandoned changes are excluded
+   - If ambiguous, run `<openspec> list --json` to get available changes and use the **AskUserQuestion tool** to let the user select
+
+   Follow `docs/qa/openspec-execution.md` change selection. Do not
+   auto-select or recommend a superseded or abandoned change solely
+   because of its timestamp. Explicit selection still wins. Do not
+   implement a superseded change as ordinary completion work.
 
    Always announce: "Using change: <name>" and how to override (e.g., `/opsx:apply <other>`).
 
 2. **Check status to understand the schema**
    ```bash
-   openspec status --change "<name>" --json
+   <openspec> status --change "<name>" --json
    ```
    Parse the JSON to understand:
    - `schemaName`: The workflow being used (e.g., "spec-driven")
@@ -39,7 +56,7 @@ Implement tasks from an OpenSpec change.
 3. **Get apply instructions**
 
    ```bash
-   openspec instructions apply --change "<name>" --json
+   <openspec> instructions apply --change "<name>" --json
    ```
 
    This returns:
@@ -49,8 +66,8 @@ Implement tasks from an OpenSpec change.
    - Dynamic instruction based on current state
 
    **Handle states:**
-   - If `state: "blocked"` (missing artifacts): show message, suggest using openspec-continue-change
-   - If `state: "all_done"`: congratulate, suggest archive
+   - If `state: "blocked"` (missing artifacts): show message and stop. Use `openspec-propose` or `openspec-update-change`. This repository has no `openspec-continue-change`.
+   - If `state: "all_done"`: run applicable slice gates, then suggest archive only if `docs/qa/openspec-execution.md` allows it
    - Otherwise: proceed to implementation
 
 4. **Read context files**
@@ -68,9 +85,12 @@ Implement tasks from an OpenSpec change.
    - Remaining tasks overview
    - Dynamic instruction from CLI
 
-6. **Implement tasks (loop until done or blocked)**
+6. **Implement tasks (loop until done, blocked, or the requested task boundary)**
 
-   For each pending task:
+   If the user scoped the request to one task, implement only that task
+   and stop at its boundary.
+
+   For each pending task in scope:
    - Show which task is being worked on
    - Make the code changes required
    - Keep changes minimal and focused
@@ -79,14 +99,17 @@ Implement tasks from an OpenSpec change.
      exit line in session output. If no command can prove the task yet, leave
      it `[ ]` and note the blocker — never mark complete on faith.
    - Only then mark task complete in the tasks file: `- [ ]` → `- [x]`
-   - Continue to next task
+   - Continue to the next in-scope task
 
    **Pause if:**
    - Task is unclear → ask for clarification
    - Implementation reveals a design issue → suggest updating artifacts
    - Error or blocker encountered → report and wait for guidance
-   - Verification failed → fix or record FIND in remediation ledger; do not `[x]`
+   - Verification failed, was skipped, or is unavailable → leave the task
+     `[ ]`; never report a skip as passed. Fix or record FIND in the
+     remediation ledger only when the request permits apply work.
    - User interrupts
+   - The user scoped the request to one task and that task is done or blocked
 
 7. **On completion or pause, show status**
 
@@ -94,7 +117,7 @@ Implement tasks from an OpenSpec change.
    - Tasks completed this session
    - Verification commands run + exit status
    - Overall progress: "N/M tasks complete"
-   - If all done: run slice gates (`node scripts/check-slice-gates.mjs --slice <name>`), suggest archive
+   - If all done: run slice gates (`node scripts/check-slice-gates.mjs --slice <name>`), suggest archive only if `docs/qa/openspec-execution.md` allows it
    - If paused: explain why and wait for guidance
 
 **Output During Implementation**
@@ -127,7 +150,7 @@ Verify: <command> → <decisive exit line>
 - [x] Task 2 — verified by: <command>
 ...
 
-All tasks complete! Run slice gates, then archive this change.
+All tasks complete! Run slice gates, then archive only if mandatory evidence and gates passed.
 ```
 
 **Output On Pause (Issue Encountered)**
@@ -151,15 +174,18 @@ What would you like to do?
 ```
 
 **Guardrails**
-- Keep going through tasks until done or blocked
+- Keep going through in-scope tasks until done or blocked
+- If the user scoped the request to one task, stop at that boundary
 - Always read context files before starting (from the apply instructions output)
 - If task is ambiguous, pause and ask before implementing
 - If implementation reveals issues, pause and suggest artifact updates
 - Keep code changes minimal and scoped to each task
 - **Never** update task checkbox until focused verification for that task passed
+- Failed, skipped, missing, or unavailable verification leaves the task unchecked
 - Pause on errors, blockers, or unclear requirements - don't guess
 - Use contextFiles from CLI output, don't assume specific file names
-- Follow `docs/qa/verification-manifest.json` (`openspecApply` section)
+- Follow `docs/qa/openspec-execution.md` and `docs/qa/verification-manifest.json` (`openspecApply` section)
+- Resolve the pinned CLI before any lifecycle call and reuse that invocation
 
 **Fluid Workflow Integration**
 

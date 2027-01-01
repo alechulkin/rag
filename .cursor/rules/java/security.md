@@ -96,6 +96,5 @@ try {
 
 ## References
 
-See skill: `springboot-security` for Spring Security authentication and authorization patterns.
-See skill: `quarkus-security` for Quarkus security with JWT/OIDC, RBAC, and CDI.
+See `rag-architecture`, `.claude/rules/`, and `docs/NFR.md` for Spring Security, OIDC, tenant isolation, and RBAC. This repository does not ship `springboot-security` or Quarkus skills.
 See skill: `security-review` for general security checklists.

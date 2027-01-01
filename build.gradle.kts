@@ -140,6 +140,7 @@ tasks.jacocoTestCoverageVerification {
     violationRules {
         rule {
             limit {
+                counter = "LINE"
                 minimum = "0.70".toBigDecimal()
             }
         }

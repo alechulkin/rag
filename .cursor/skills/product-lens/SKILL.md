@@ -1,11 +1,10 @@
 ---
-
 name: product-lens
 description: "Validate the product why before building, run product diagnostics, and pressure-test product direction before turning a request into an implementation contract."
 metadata:
-origin: ECC
-target: cursor
---------------
+  origin: ECC
+  target: cursor
+---
 
 # Product Lens — Think Before You Build
 
@@ -29,7 +28,7 @@ If the idea passes product validation and needs an implementation-ready artifact
 product-capability
 ```
 
-That next skill should convert the product brief into a durable capability contract, PRD/SRS, or engineering-ready plan.
+That next skill may clarify capability constraints. Implementation planning still belongs to the approved OpenSpec change. Do not create a competing task list.
 
 ## When to Use
 

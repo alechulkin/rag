@@ -1,6 +1,6 @@
 ---
 description: Run AgentShield against agent, hook, MCP, permission, and secret surfaces.
-agent: everything-claude-code:security-reviewer
+agent: rag-code-reviewer
 subtask: true
 ---
 
@@ -82,7 +82,8 @@ Use AgentShield in GitHub Actions for enforced gates:
 ## Links
 
 - Skill: `skills/security-scan/SKILL.md`
-- Agent: `agents/security-reviewer.md`
+- Agent: `.cursor/agents/rag-code-reviewer.md`
+- Skill: `skills/security-review/SKILL.md`
 - Scanner: <https://github.com/affaan-m/agentshield>
 
 ## Arguments

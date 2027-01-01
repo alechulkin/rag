@@ -38,7 +38,7 @@ Before marking code complete:
 
 ## Security Review Triggers
 
-**STOP and use security-reviewer agent when:**
+**STOP and use the `security-review` skill and `rag-code-reviewer` when:**
 
 - Authentication or authorization code
 - User input handling
@@ -59,16 +59,15 @@ Before marking code complete:
 
 ## Agent Usage
 
-Use these agents for code review:
+Use these project capabilities for code review. Ordinary review is read-only.
 
-| Agent | Purpose |
+| Capability | Purpose |
 |-------|---------|
-| **code-reviewer** | General code quality, patterns, best practices |
-| **security-reviewer** | Security vulnerabilities, OWASP Top 10 |
-| **typescript-reviewer** | TypeScript/JavaScript specific issues |
-| **python-reviewer** | Python specific issues |
-| **go-reviewer** | Go specific issues |
-| **rust-reviewer** | Rust specific issues |
+| **rag-code-reviewer** | General code quality, architecture, RAG and security |
+| **rag-review** | Independent review against OpenSpec artifacts and evidence |
+| **security-review** | Security checklist skill when the change is security-sensitive |
+| **react-patterns** / **react-testing** | React and TypeScript review guidance |
+| **python-patterns** / **python-testing** | Python tooling review guidance |
 
 ## Review Workflow
 
@@ -78,7 +77,7 @@ Use these agents for code review:
 3. Review code quality checklist
 4. Run relevant tests
 5. Verify coverage per docs/qa/coverage-policy.md
-6. Use appropriate agent for detailed review
+6. Use `rag-code-reviewer` or `rag-review` for detailed review. Do not publish GitHub approvals, invoke `/pr`, or mark OpenSpec tasks complete from the review. Helpers inherit read-only constraints.
 ```
 
 ## Common Issues to Catch
@@ -108,11 +107,14 @@ Use these agents for code review:
 - Unbounded queries - add constraints
 - Missing caching - cache expensive operations
 
-## Approval Criteria
+## Advisory verdict (not publication)
 
-- **Approve**: No CRITICAL or HIGH issues
+These labels are recommendations in the review response. They are not
+GitHub reviews, merges, or human approval.
+
+- **Recommend merge**: No CRITICAL or HIGH issues
 - **Warning**: Only HIGH issues (merge with caution)
-- **Block**: CRITICAL issues found
+- **Block recommendation**: CRITICAL issues found
 
 ## Integration with Other Rules
 

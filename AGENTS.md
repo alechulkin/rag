@@ -43,17 +43,18 @@ prints 🤖 in the response.
 
 ## Engineering workflow
 
-- Start and finish change work with the OpenSpec skills shipped in this repo (`.codex/skills/openspec-*` in Codex; `.cursor/skills/openspec-*` in Grok Build/Cursor). OpenSpec alone owns proposals, change specifications, implementation plans and tasks, synchronization, completion and archival. Follow the slice runbook. No third-party skill may replace or silently edit those artifacts. Do not remove `.cursor/` until Grok Build has an equivalent replacement and fresh-session validation passes.
-- In **Codex**, supporting techniques live under `.codex/skills/`: use `rag-discovery` before scope changes; during an approved OpenSpec apply task use `rag-tdd`, `rag-debug` or `rag-verify` when their procedures help; use `rag-review` and explicit `ponytail-review` for read-only checks. They do not select tasks or create another plan.
-- In **Grok Build/Cursor**, use `.cursor/skills/` and `.cursor/agents/` instead of the Codex-only `rag-*` technique skills (for example `openspec-explore`, `tdd-workflow`, and the `rag-code-reviewer` agent). Load shared project skills from `.agents/skills/` per the table above.
-- CI and the verification manifest own executable gate results. No third-party hook may automatically create specifications, branches or PRs. Human approval is required for architecture exceptions, merges and deployments. Update `docs/current-state.md` after repository changes. Caveman is optional for routine communication. Preserve complete commands, evidence, findings and formal deliverables.
+- Grok Build is the sole required execution harness. Codex compatibility is not a project requirement.
+- Start and finish change work with the OpenSpec skills in `.cursor/skills/openspec-*`. OpenSpec alone owns proposals, change specifications, implementation plans and tasks, synchronization, completion and archival. Follow `docs/qa/openspec-execution.md` and the slice runbook. No third-party skill may replace or silently edit those artifacts.
+- Supporting techniques live in `.agents/skills/`: use `rag-discovery` before scope changes; during an approved OpenSpec apply task use `rag-tdd`, `rag-debug` or `rag-verify` when their procedures help; use `rag-review` for independent read-only checks. Invoke `ponytail-review` only when a complexity review is explicitly requested. They do not select tasks, create another plan, sign off their own work, or check off tasks without the applicable evidence.
+- Use `.cursor/skills/` and `.cursor/agents/` for language, TDD patterns (`tdd-workflow` as supporting patterns under `rag-tdd`), and the project reviewer (`rag-code-reviewer`). Load shared project skills from `.agents/skills/` per the table above. Java, Python tooling, and React/TypeScript guidance remain in `.cursor/skills/` and `.cursor/rules/`.
+- CI and the verification manifest own executable gate results. No third-party hook may automatically create specifications, branches or PRs. Human approval is required for architecture exceptions, merges and deployments. Update `docs/current-state.md` after repository changes. Caveman and companions are explicit-only and must not compress formal reviews, verification reports, verification evidence, source code, commands, error reports, security findings, audit evidence, or specifications. Preserve complete commands, evidence, findings and formal deliverables. Constrained investigation, evidence classes, and no-install tool rules live in `docs/qa/openspec-execution.md`.
 
 ## Rule Layers (precedence)
 
 Three layers, most authoritative first:
 
 1. `docs/` + `openapi/` — canonical source of truth. On any conflict, docs win.
-2. `.claude/rules/` — architecture invariants scoped per module (`paths:` frontmatter). See `.claude/rules/README.md` for the file index.
+2. `.claude/rules/` — architecture invariants scoped per module (`paths:` frontmatter). See `.claude/rules/README.md` for the file index. These are intentional shared content for Grok Build reviewers and implementers, not a Codex tree. The Agents Window does not auto-attach `paths:`; read the matching file when touching that module.
 3. `.cursor/rules/` — language/style conventions, authoritative for style only:
    - `.cursor/rules/java/` — coding style, patterns, security, testing
    - `.cursor/rules/react/` + `.cursor/rules/typescript/` — frontend
@@ -61,11 +62,13 @@ Three layers, most authoritative first:
    - `.cursor/rules/common/` — cross-cutting workflow, review, security
 
 Do not restate rules from these layers here or in code comments.
-Tool note: Cursor and Claude may attach their own rules automatically. In Codex,
-read a relevant rule file when needed; do not assume those tool-specific loaders
-run. Codex loads `.codex/skills/`; Grok Build loads `.cursor/skills/` and
-`.agents/skills/` on demand. Trusted loop commands:
+Tool note: Grok Build Agents Window loads `.cursor/skills/` and
+`.agents/skills/` on demand. Slash commands live in `.cursor/commands/`.
+Project hooks run only when registered in `.cursor/hooks.json`. Nested
+`.cursor/rules/*.md` files are style guidance; read a relevant rule file
+when needed. Trusted loop commands:
 `docs/qa/verification-manifest.json` + `.github/workflows/ci.yml`.
+Canonical OpenSpec execution overlay: `docs/qa/openspec-execution.md`.
 
 ## Protected Rules
 

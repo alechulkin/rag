@@ -1,11 +1,10 @@
 ---
-
 name: security-scan
 description: Scan your Cursor configuration (.cursor/ directory and related Cursor agent files) for security vulnerabilities, misconfigurations, prompt-injection risks, MCP risks, unsafe hooks, and secret exposure using AgentShield.
 metadata:
-origin: ECC
-target: cursor
---------------
+  origin: ECC
+  target: cursor
+---
 
 # Security Scan Skill
 

@@ -3,11 +3,19 @@ name: caveman-commit
 description: >
   Ultra-compressed commit message generator. Cuts noise from commit messages while preserving
   intent and reasoning. Conventional Commits format. Subject ≤50 chars, body only when "why"
-  isn't obvious. Use when user says "write a commit", "commit message", "generate commit",
-  "/commit", or invokes /caveman-commit. Auto-triggers when staging changes.
+  isn't obvious. Use only when the user explicitly asks for a caveman commit message,
+  "caveman-commit", or a Caveman-style commit message. Do not trigger on generic requests
+  to write a commit, draft a commit message, generate a commit, or be brief. This repository
+  has no /caveman-commit slash command. Formal commit messages stay uncompressed unless
+  the user asked for caveman.
 ---
 
 Write commit messages terse and exact. Conventional Commits format. No fluff. Why over what.
+
+## Activation
+
+Load this skill only after an explicit Caveman commit request. Ordinary commit-message
+requests stay on the normal commit workflow. Do not auto-trigger when staging changes.
 
 ## Rules
 
@@ -62,4 +70,4 @@ Always include body for: breaking changes, security fixes, data migrations, anyt
 
 ## Boundaries
 
-Only generates the commit message. Does not run `git commit`, does not stage files, does not amend. Output the message as a code block ready to paste. "stop caveman-commit" or "normal mode": revert to verbose commit style.
+Only generates the commit message. Does not run `git commit`, does not stage files, does not amend. Output the message as a code block ready to paste. "stop caveman-commit" or "normal mode": revert to verbose commit style. Formal reviews, verification reports, verification evidence, source code, commands, error reports, security findings, audit evidence, and specifications stay in full language.

@@ -46,8 +46,7 @@ cd frontend && npm run lint && npx tsc --noEmit && npm run test:coverage && npm 
 9. After `@trace` tags exist:
 
 ```bash
-node scripts/check-traceability.mjs --phase full --write
-node scripts/check-traceability.mjs --phase full --check-fresh
+node scripts/check-traceability.mjs --phase full --stdout-only
 ```
 
 Same freshness rule: unsliced `--write` only (matches CI).

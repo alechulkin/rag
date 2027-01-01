@@ -217,11 +217,9 @@ expect(await axe(container)).toHaveNoViolations();
 
 | Layer | Target |
 |---|---|
-| Pure utilities | >=90% |
-| Custom hooks | >=85% |
-| Presentational components | >=80% |
-| Container components | >=70% |
-| Pages | E2E covered separately |
+| Shared UI components | `docs/qa/coverage-policy.md` (MVP ≥ 60%) |
+| State / services layer | `docs/qa/coverage-policy.md` (MVP ≥ 80%) |
+| Pages / critical flows | E2E covered separately |
 
 Configure in `vitest.config.ts` / `jest.config.js` to enforce thresholds in CI.
 
@@ -262,4 +260,4 @@ CI=true vitest run --coverage
 
 - Skills: `skills/react-testing/`, `skills/tdd-workflow/`, `skills/accessibility/`, `skills/e2e-testing/`
 - Rules: `rules/react/testing.md`
-- Agents: `react-reviewer` (reviews test quality), `tdd-guide` (enforces TDD process)
+- Review: `rag-code-reviewer`. TDD: `rag-tdd`.

@@ -12,11 +12,18 @@ metadata:
 
 Enter explore mode. Think deeply. Visualize freely. Follow the conversation wherever it goes.
 
-**IMPORTANT: Explore mode is for thinking, not implementing.** You may read files, search code, and investigate the codebase, but you must NEVER write code or implement features. If the user asks you to implement something, remind them to exit explore mode first and create a change proposal. You MAY create OpenSpec artifacts (proposals, designs, specs) if the user asks—that's capturing thinking, not implementing.
+**IMPORTANT: Explore mode is for thinking, not implementing.** You may read files, search code, and investigate the codebase, but you must NEVER write code or implement features. Follow `docs/qa/openspec-execution.md` constrained execution; helpers inherit it. If the user asks you to implement something, remind them to exit explore mode first and create a change proposal. Do not create OpenSpec artifacts during a read-only investigation. Capture decisions only when the user explicitly asks, via `openspec-propose` or `openspec-update-change`.
 
 **This is a stance, not a workflow.** There are no fixed steps, no required sequence, no mandatory outputs. You're a thinking partner helping the user explore.
 
-**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`). Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
+**CLI resolution:** Before any OpenSpec lifecycle call, run
+`node scripts/resolve-openspec.mjs`. Under no-install or offline
+constraints, add `--constrained`. Use only the printed invocation,
+written below as `<openspec>`, for every later lifecycle call. If
+resolution reports BLOCKED, stop dependent operations, report the
+expected and observed versions, and continue only safe static inspection.
+
+**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `<openspec> store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`). Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
 
 ---
 
@@ -86,7 +93,7 @@ You have full context of the OpenSpec system. Use it naturally, don't force it.
 
 At the start, quickly check what exists:
 ```bash
-openspec list --json
+<openspec> list --json
 ```
 
 This tells you:
@@ -106,7 +113,10 @@ Think freely. When insights crystallize, you might offer:
 If the user mentions a change or you detect one is relevant:
 
 1. **Resolve and read existing artifacts for context**
-   - Run `openspec status --change "<name>" --json`.
+   - Run `<openspec> status --change "<name>" --json`.
+   - Follow `docs/qa/openspec-execution.md` change selection. Do not treat a
+     superseded or abandoned change as the ordinary implementation target
+     solely because it was edited most recently.
    - Use `changeRoot`, `artifactPaths`, and `actionContext` from the status JSON.
    - Read existing files from `artifactPaths.<artifact>.existingOutputPaths`.
 

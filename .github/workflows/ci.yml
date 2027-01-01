@@ -13,6 +13,8 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  # No path filters: docs-verify must run when scripts/ci, the verification
+  # manifest, or other gate inputs change, including CI-script-only PRs.
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -36,6 +38,14 @@ jobs:
 
       - name: Verification manifest shape
         run: node scripts/check-verification-manifest.mjs
+
+      # Offline stub regressions for Dependency-Check helper exit codes.
+      # No Gradle, NVD, secrets, or network. A non-zero suite exit fails this job.
+      - name: Warm Dependency-Check data regression
+        run: bash scripts/ci/test-warm-dependency-check-data.sh
+
+      - name: Open Dependency-Check data regression
+        run: bash scripts/ci/test-open-dependency-check-data.sh
 
       - name: OpenAPI lint (3.1-aware; errors block, warnings reported)
         run: npx --yes @redocly/cli@2.44.1 lint openapi/*.yaml --extends=minimal
@@ -151,16 +161,7 @@ jobs:
       - name: Warm missing Dependency-Check data
         if: steps.dc-data.outputs.ready != 'true'
         timeout-minutes: 20
-        run: |
-          set -euo pipefail
-          if ! timeout 18m ./gradlew dependencyCheckUpdate --no-daemon --rerun --stacktrace; then
-            ec=$?
-            if [ "$ec" -eq 124 ]; then
-              echo "::error::dependencyCheckUpdate timed out after 18m. Warm cache via workflow 'dependency-check-cache' (workflow_dispatch) or wait for nightly schedule."
-            fi
-            exit "$ec"
-          fi
-          bash scripts/ci/verify-dependency-check-data.sh
+        run: bash scripts/ci/warm-dependency-check-data.sh
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 

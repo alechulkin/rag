@@ -1,10 +1,10 @@
 ---
-description: Comprehensive React/JSX code review for hook correctness, render performance, server/client component boundaries, accessibility, and React-specific security. Invokes the react-reviewer agent (and typescript-reviewer alongside on TSX/JSX changes).
+description: Read-only React/JSX code review for hook correctness, render performance, accessibility, and React-specific security. Uses rag-code-reviewer plus React/TypeScript skills.
 ---
 
 # React Code Review
 
-This command invokes the **react-reviewer** agent for React-specific code review. For pull requests touching `.tsx`/`.jsx` files, both `react-reviewer` and `typescript-reviewer` should run — each owns a distinct lane.
+This command is a read-only React review. Use `rag-code-reviewer` with `react-patterns`, `react-testing`, TypeScript rules, and accessibility skills. This repository does not ship `react-reviewer` or `typescript-reviewer` agents. Follow `docs/qa/openspec-execution.md` constrained execution. Under no-install constraints, skip `npx` and report NOT RUN for missing tools. A PASS/FAIL label is advisory, not a GitHub approval.
 
 ## What This Command Does
 
@@ -25,18 +25,18 @@ Use `/react-review` when:
 - Reviewing a new hook for rules-of-hooks and dependency correctness
 - Auditing a Next.js App Router server/client component boundary
 
-For pure `.ts`/`.js` changes with no React imports, use `/code-review` (general) or invoke `typescript-reviewer` directly.
+For pure `.ts`/`.js` changes with no React imports, use `/code-review`.
 
 ## Scope vs `/code-review` and TypeScript Review
 
 | Tool | Scope |
 |---|---|
-| `react-reviewer` (this command) | Hooks rules, JSX, RSC, a11y, React-specific security, render perf |
-| `typescript-reviewer` | Generic TS/JS — `any` abuse, async correctness, Node security |
-| `security-reviewer` | Project-wide security audit |
+| This command | Hooks rules, JSX, a11y, React-specific security, render perf |
+| TypeScript rules and `tsc --noEmit` | Generic TS — `any` abuse, async correctness |
+| `security-review` | Project-wide security checklist |
 | `/code-review` | Generic uncommitted-changes or PR review |
 
-On a TSX/JSX PR, invoke both `react-reviewer` and `typescript-reviewer`. Findings from each are non-overlapping by design.
+Do not publish GitHub comments or approvals. Return findings in the response.
 
 ## Review Categories
 
@@ -164,7 +164,6 @@ Recommendation: FAIL: Block merge until CRITICAL issue is fixed
 
 ## Related
 
-- Agent: `agents/react-reviewer.md`
-- Companion agent: `agents/typescript-reviewer.md` (run alongside for TSX/JSX PRs)
+- Reviewer: `.cursor/agents/rag-code-reviewer.md`
 - Skills: `skills/react-patterns/`, `skills/react-testing/`, `skills/accessibility/`
-- Rules: `rules/react/`
+- Rules: `rules/react/`, `rules/typescript/`

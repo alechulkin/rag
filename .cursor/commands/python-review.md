@@ -1,10 +1,10 @@
 ---
-description: Comprehensive Python code review for PEP 8 compliance, type hints, security, and Pythonic idioms. Invokes the python-reviewer agent.
+description: Read-only Python code review for type hints, security, and Pythonic idioms. Uses rag-code-reviewer plus Python skills.
 ---
 
 # Python Code Review
 
-This command invokes the **python-reviewer** agent for comprehensive Python-specific code review.
+This command is a read-only Python review. Use `rag-code-reviewer` with `python-patterns` and `python-testing`. This repository does not ship a `python-reviewer` agent. Follow `docs/qa/openspec-execution.md` constrained execution. Do not publish GitHub comments or approvals. Under no-install constraints, skip `npx` and report NOT RUN for missing tools. A PASS/FAIL label is advisory, not a GitHub approval. Python remains tooling/eval, not a runtime API.
 
 ## What This Command Does
 
@@ -202,7 +202,7 @@ The reviewer checks for:
 
 ## Related
 
-- Agent: `agents/python-reviewer.md`
+- Reviewer: `.cursor/agents/rag-code-reviewer.md`
 - Skills: `skills/python-patterns/`, `skills/python-testing/`
 
 ## Common Fixes

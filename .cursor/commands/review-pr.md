@@ -1,32 +1,34 @@
 ---
-description: Comprehensive PR review using specialized agents
+description: Read-only pull-request review using the project reviewer
 ---
 
-Run a comprehensive multi-perspective review of a pull request.
+Run a read-only review of a pull request. Return findings in the response.
+Follow `docs/qa/openspec-execution.md` constrained execution; helpers inherit it.
 
 ## Usage
 
-`/review-pr [PR-number-or-URL] [--focus=comments|tests|errors|types|code|simplify]`
+`/review-pr [PR-number-or-URL]`
 
-If no PR is specified, review the current branch's PR. If no focus is specified, run the full review stack.
+If no PR is specified, review the current branch's PR.
 
 ## Steps
 
-1. Identify the PR:
-   - use `gh pr view` to get PR details, changed files, and diff
-2. Find project guidance:
-   - look for `CLAUDE.md`, lint config, TypeScript config, repo conventions
-3. Run specialized review agents:
-   - `code-reviewer`
-   - `comment-analyzer`
-   - `pr-test-analyzer`
-   - `silent-failure-hunter`
-   - `type-design-analyzer`
-   - `code-simplifier`
-4. Aggregate results:
-   - dedupe overlapping findings
-   - rank by severity
-5. Report findings grouped by severity
+1. Identify the PR with read-only `gh pr view` and `gh pr diff`.
+2. Read `AGENTS.md`, the approved OpenSpec change, and applicable `docs/`.
+3. Review with `rag-code-reviewer` and `rag-review`. Use React, TypeScript,
+   Java, or Python skills when those surfaces changed.
+4. Deduplicate findings and rank them by severity.
+5. Return findings to the maker.
+
+This repository does not ship `code-reviewer`, `comment-analyzer`,
+`pr-test-analyzer`, `silent-failure-hunter`, `type-design-analyzer`, or
+`code-simplifier` agents. Do not wait for them.
+
+## Read-only rule
+
+Do not edit files, create review artifacts, publish GitHub comments,
+approve the PR, create branches, or change PR state. Human approval
+remains separate.
 
 ## Confidence Rule
 

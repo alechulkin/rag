@@ -12,7 +12,18 @@ metadata:
 
 Archive a completed change in the experimental workflow.
 
-**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`). Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
+Follow `docs/qa/openspec-execution.md`. Check every ordinary-archive
+prerequisite before any archive-related mutation. If a mandatory
+prerequisite is missing, stop, identify it, and leave the change intact.
+
+**CLI resolution:** Before any OpenSpec lifecycle call, run
+`node scripts/resolve-openspec.mjs`. Under no-install or offline
+constraints, add `--constrained`. Use only the printed invocation,
+written below as `<openspec>`, for every later lifecycle call. If
+resolution reports BLOCKED, stop dependent operations, report the
+expected and observed versions, and leave the change intact.
+
+**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `<openspec> store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`). Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
 
 **Input**: Optionally specify a change name. If omitted, check if it can be inferred from conversation context. If vague or ambiguous you MUST prompt for available changes.
 
@@ -20,16 +31,19 @@ Archive a completed change in the experimental workflow.
 
 1. **If no change name provided, prompt for selection**
 
-   Run `openspec list --json` to get available changes. Use the **AskUserQuestion tool** to let the user select.
+   Run `<openspec> list --json` to get available changes. Use the **AskUserQuestion tool** to let the user select.
 
    Show only active changes (not already archived).
    Include the schema used for each change if available.
+   Follow the change-selection rules in `docs/qa/openspec-execution.md`.
+   Do not recommend a superseded or abandoned change solely because of
+   its timestamp.
 
    **IMPORTANT**: Do NOT guess or auto-select a change. Always let the user choose.
 
 2. **Check artifact completion status**
 
-   Run `openspec status --change "<name>" --json` to check artifact completion.
+   Run `<openspec> status --change "<name>" --json` to check artifact completion.
 
    Parse the JSON to understand:
    - `schemaName`: The workflow being used
@@ -37,26 +51,42 @@ Archive a completed change in the experimental workflow.
    - `artifacts`: List of artifacts with their status (`done` or other)
 
    **If any artifacts are not `done`:**
-   - Display warning listing incomplete artifacts
-   - Use **AskUserQuestion tool** to confirm user wants to proceed
-   - Proceed if user confirms
+   - Stop ordinary archival. Incomplete artifacts block closure.
+   - Identify the missing artifacts. Leave the change intact.
+   - Do not proceed on confirmation.
 
-3. **Check task completion status**
+3. **Check task, evidence, and gate status**
 
    Read the tasks file (typically `tasks.md`) to check for incomplete tasks.
 
    Count tasks marked with `- [ ]` (incomplete) vs `- [x]` (complete).
 
-   **If incomplete tasks found:**
-   - Display warning showing count of incomplete tasks
-   - Use **AskUserQuestion tool** to confirm user wants to proceed
-   - Proceed if user confirms
+   **If `tasks.md` is missing:**
+   - Stop ordinary archival. Leave the change intact.
 
-   **If no tasks file exists:** Proceed without task-related warning.
+   **If incomplete tasks found:**
+   - Stop ordinary archival. Incomplete tasks block closure.
+   - Identify the incomplete tasks. Leave the change intact.
+   - Do not proceed on confirmation.
+
+   **If mandatory evidence is missing, a required gate failed, a required
+   gate was skipped, a required gate is unavailable, or a required gate
+   result is unknown:**
+   - Stop ordinary archival. Leave the change intact.
+   - Report the missing, failed, skipped, unavailable, or unknown evidence.
+     A skip is not a pass. An unknown result is not a pass.
+
+   **If the change is superseded or abandoned:**
+   - Do not archive it as successfully implemented.
+   - Leave the change intact. Keep supersession or abandonment separate
+     from completion.
+
+   Do not ask permission to ignore missing mandatory tasks, artifacts,
+   evidence, or failed, skipped, unavailable, or unverified required gates.
 
 4. **Assess delta spec sync state**
 
-   Use `artifactPaths.specs.existingOutputPaths` from status JSON to check for delta specs. If none exist, proceed without sync prompt.
+   Use `artifactPaths.specs.existingOutputPaths` from status JSON to check for delta specs. If none exist, proceed without a sync prompt.
 
    **If delta specs exist:**
    - Compare each delta spec with its corresponding main spec at `openspec/specs/<capability>/spec.md`
@@ -64,12 +94,14 @@ Archive a completed change in the experimental workflow.
    - Show a combined summary before prompting
 
    **Prompt options:**
-   - If changes needed: "Sync now (recommended)", "Archive without syncing"
+   - If changes needed: "Sync now (recommended)", "Cancel"
    - If already synced: "Archive now", "Sync anyway", "Cancel"
 
-   If user chooses sync, use Task tool (subagent_type: "general-purpose", prompt: "Use Skill tool to invoke openspec-sync-specs for change '<name>'. Delta spec analysis: <include the analyzed delta spec summary>"). Proceed to archive regardless of choice.
+   If the user chooses sync, use Task tool (subagent_type: "general-purpose", prompt: "Use Skill tool to invoke openspec-sync-specs for change '<name>'. Delta spec analysis: <include the analyzed delta spec summary>"). Re-check that the delta specs are synced. If the user cancels, or if required delta specs remain unsynced, stop and leave the change intact. Do not archive with unsynced required delta specs.
 
 5. **Perform the archive**
+
+   Start this step only after steps 2–4 have passed.
 
    Create an `archive` directory under `planningHome.changesDir` if it doesn't exist:
    ```bash
@@ -93,7 +125,8 @@ Archive a completed change in the experimental workflow.
    - Schema that was used
    - Archive location
    - Whether specs were synced (if applicable)
-   - Note about any warnings (incomplete artifacts/tasks)
+   - Any genuine advisory warning that a governing rule does not treat as
+     a mandatory blocker
 
 **Output On Success**
 
@@ -103,16 +136,32 @@ Archive a completed change in the experimental workflow.
 **Change:** <change-name>
 **Schema:** <schema-name>
 **Archived to:** the archive path derived from `planningHome.changesDir`/YYYY-MM-DD-<name>/
-**Specs:** ✓ Synced to main specs (or "No delta specs" or "Sync skipped")
+**Specs:** ✓ Synced to main specs (or "No delta specs")
 
 All artifacts complete. All tasks complete.
 ```
 
+**Output On Blocked**
+
+```
+## Archive Blocked
+
+**Change:** <change-name>
+**Reason:** <missing tasks, artifacts, evidence, failed/skipped/unavailable/unknown gate, unsynced delta specs, superseded/abandoned status, or BLOCKED CLI>
+
+The change was left intact. Ordinary archival did not run.
+```
+
 **Guardrails**
 - Always prompt for change selection if not provided
-- Use artifact graph (openspec status --json) for completion checking
-- Don't block archive on warnings - just inform and confirm
+- Resolve the pinned CLI before any lifecycle call and reuse that invocation
+- Check prerequisites before any archive-related mutation
+- Use artifact graph (`<openspec> status --json`) for completion checking
+- Block ordinary archive when tasks are incomplete, `tasks.md` is missing, artifacts are incomplete, mandatory evidence is missing, or required gates failed, were skipped, are unavailable, or have an unknown result
+- Human confirmation does not waive those blockers
+- Do not report an incomplete change as archived, including with warnings
 - Preserve .openspec.yaml when moving to archive (it moves with the directory)
 - Show clear summary of what happened
 - If sync is requested, use openspec-sync-specs approach (agent-driven)
 - If delta specs exist, always run the sync assessment and show the combined summary before prompting
+- Do not archive while required delta specs remain unsynced
