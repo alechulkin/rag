@@ -2,6 +2,17 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2027-01-01T22:49:17+02:00
+
+- **Timestamp of last agent action:** 2027-01-01T22:49:17+02:00
+- **What was done by agent:**
+  - Diagnosed CI `dependency-check-data` failure on PR #21 (run 53197029739): CVE-2023-2976 (CVSS 7.1) on shaded Guava 30.1.1 inside compile-only `dataflow-errorprone-3.41.0-eisop1.jar`
+  - Extended the Guava/`dataflow-errorprone` suppression `until` from `2026-12-31Z` to `2027-06-30Z` after confirming error_prone_core 2.54.0 still pins `dataflow.version` 3.41.0-eisop1
+  - Did not bump Error Prone (upgrade would not drop that artifact)
+- **Current state:** Suppression expiry fix is committed on `chore/agent-harness-cleanup` for PR #21. Active application work remains **foundation-slice** During, 17/69, next task **4.1**.
+- **Next steps:** Confirm hosted `dependency-check-data` is green on PR #21. Continue foundation task 4.1 only on the application branch.
+- **Open questions / blockers:** Hosted `dependencyCheckAnalyze` was not re-run locally (NVD cache is plugin 11.0, CI uses 12.2.2).
+
 ## 2027-01-01T22:37:09+02:00
 
 - **Timestamp of last agent action:** 2027-01-01T22:37:09+02:00
