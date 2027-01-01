@@ -1,3 +1,7 @@
+## Status
+
+**SUPERSEDED (2027-01-01).** The dual-harness goal is no longer the intended architecture. Grok Build is the sole required harness. Portable technique skills move to `.agents/skills/`. Canonical OpenSpec skills remain in `.cursor/skills/`. Task 4.2 stays unchecked. Equivalent Grok Build behavioral validation replaces Codex acceptance and is pending a fresh session. Historical decisions below are preserved.
+
 ## Context
 
 See `proposal.md`. Six OpenSpec skills already exist in `.codex/skills/`; one application change is active. The Gradle, frontend and documentation CI gates already run independently. The untracked local `superpowers-implementation` wrapper duplicates OpenSpec apply, while root guidance automatically routes Ponytail into review.

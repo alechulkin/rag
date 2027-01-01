@@ -154,6 +154,8 @@ once those JSON files exist.
 
 ```bash
 node scripts/check-verification-manifest.mjs
+bash scripts/ci/test-warm-dependency-check-data.sh
+bash scripts/ci/test-open-dependency-check-data.sh
 npx --yes @redocly/cli@2.44.1 lint openapi/*.yaml --extends=minimal
 npx --yes @fission-ai/openspec@1.7.0 validate --all --strict
 node scripts/check-doc-links.mjs
@@ -177,8 +179,7 @@ cd frontend && npm run lint && npx tsc --noEmit && npm run test:coverage && npm 
 4. Traceability against tests (after `@trace` tags exist):
 
 ```bash
-node scripts/check-traceability.mjs --phase full --write
-node scripts/check-traceability.mjs --phase full --check-fresh
+node scripts/check-traceability.mjs --phase full --stdout-only
 ```
 
    Same rule as Phase A: do not pass `--slice` on `--write` when the next
@@ -228,6 +229,8 @@ node scripts/check-slice-gates.mjs --slice <slice>
 
 ```bash
 node scripts/check-verification-manifest.mjs
+bash scripts/ci/test-warm-dependency-check-data.sh
+bash scripts/ci/test-open-dependency-check-data.sh
 npx --yes @redocly/cli@2.44.1 lint openapi/*.yaml --extends=minimal
 npx --yes @fission-ai/openspec@1.7.0 validate --all --strict
 node scripts/check-doc-links.mjs
@@ -256,7 +259,7 @@ cd frontend && npm run lint && npx tsc --noEmit && npm run test:coverage && npm 
 
 ### 1. `foundation-slice`
 
-1. Rows: FND-1..FND-8; OBS-AC1/7/8 via audit.
+1. Rows: FND-1, FND-2, FND-3, FND-4, FND-5, FND-6, FND-7, FND-8; OBS-AC1, OBS-AC7, OBS-AC8 via audit.
 2. Tasks 1.1–1.4: write `docs/specs/01_Foundation_Spec.md`; run Phase A
    commands (unsliced `--phase docs --write`, then `--check-fresh`).
 3. Task 2.1: create Gradle wrapper (Java 21, Spring Boot, Flyway, OAuth2
@@ -399,8 +402,7 @@ cd frontend && npm run test:e2e
 1. Traceability all rows:
 
 ```bash
-node scripts/check-traceability.mjs --phase full --write
-node scripts/check-traceability.mjs --phase full --check-fresh
+node scripts/check-traceability.mjs --phase full --stdout-only
 ```
 
 2. Confirm `docs/qa/eval-report.md` and filled
@@ -410,7 +412,7 @@ node scripts/check-traceability.mjs --phase full --check-fresh
 ```bash
 ./gradlew check dependencyCheckAnalyze
 cd frontend && npm run lint && npx tsc --noEmit && npm run test:coverage && npm run test:e2e && npm audit --audit-level=high
-node scripts/check-traceability.mjs --phase full --check-fresh
+node scripts/check-traceability.mjs --phase full --stdout-only
 node scripts/check-doc-links.mjs
 ```
 
@@ -421,7 +423,7 @@ node scripts/check-doc-links.mjs
 
 ```bash
 ./gradlew check
-node scripts/check-traceability.mjs --phase full --check-fresh
+node scripts/check-traceability.mjs --phase full --stdout-only
 node scripts/check-golden-seed.mjs
 ```
 
@@ -429,7 +431,8 @@ node scripts/check-golden-seed.mjs
 
 ## What CI runs vs what you run
 
-1. Every PR, automatic (`docs-verify`): OpenAPI lint, OpenSpec strict, doc
+1. Every PR, automatic (`docs-verify`): verification manifest, offline
+   Dependency-Check helper regressions, OpenAPI lint, OpenSpec strict, doc
    links, traceability freshness, golden-seed, slice-gates (when evidence
    exists), Mermaid, gitleaks.
 2. After foundation uncomments jobs, automatic: Gradle

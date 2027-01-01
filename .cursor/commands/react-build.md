@@ -1,10 +1,10 @@
 ---
-description: Fix React build failures (Vite, webpack, Next.js, CRA, Parcel, esbuild, Bun) incrementally — JSX/TSX compile errors, hydration mismatches, server/client component boundary failures, missing types. Invokes the react-build-resolver agent for minimal, surgical fixes.
+description: Fix this repository's Vite React build failures incrementally — JSX/TSX compile errors and missing types. No dedicated react-build-resolver agent is installed.
 ---
 
 # React Build and Fix
 
-This command invokes the **react-build-resolver** agent to incrementally fix React build errors with minimal changes.
+This command fixes React build errors with minimal changes. There is no `react-build-resolver` agent. Use the frontend scripts in `frontend/package.json`. Do not introduce Next.js.
 
 ## What This Command Does
 
@@ -182,6 +182,6 @@ The agent will stop and report if:
 
 ## Related
 
-- Agent: `agents/react-build-resolver.md`
 - Skills: `skills/react-patterns/`, `skills/frontend-patterns/`
 - Rules: `rules/react/coding-style.md`, `rules/react/patterns.md`
+- Build: `cd frontend && npm run lint && npx tsc --noEmit && npm run build`

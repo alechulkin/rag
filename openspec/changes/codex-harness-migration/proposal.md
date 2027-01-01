@@ -1,3 +1,7 @@
+## Status
+
+**SUPERSEDED (2027-01-01).** Grok Build is the sole required execution harness. Codex compatibility is no longer a project requirement. This change remains incomplete: task 4.2 is unchecked because the original Codex behavioral scenarios were not executed. Do not archive this change as implemented. Historical decisions below are preserved. See `evidence/supersession.md`.
+
 ## Why
 
 Codex currently has OpenSpec skills alongside Cursor-era guidance and an unfinished set of third-party adaptations. The broad Superpowers wrapper and automatic Ponytail routing create competing lifecycle and review behavior.

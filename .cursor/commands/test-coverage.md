@@ -4,7 +4,7 @@ description: Analyze coverage, identify gaps, and generate missing tests toward 
 
 # Test Coverage
 
-Analyze test coverage, identify gaps, and generate missing tests to reach 80%+ coverage.
+Analyze test coverage, identify gaps, and generate missing tests until the repository coverage policy is met. Canonical thresholds: `docs/qa/coverage-policy.md` and `docs/NFR.md` §7.2. Do not invent an 80% backend MVP floor. JaCoCo/coverage is not documentation `--check-fresh`. Under no-install constraints, skip `npx` and report NOT RUN. Do not treat old XML as a fresh coverage run.
 
 ## Step 1: Detect Test Framework
 
@@ -14,14 +14,14 @@ Analyze test coverage, identify gaps, and generate missing tests to reach 80%+ c
 | `vitest.config.*` | `npx vitest run --coverage` |
 | `pytest.ini` / `pyproject.toml` pytest | `pytest --cov=src --cov-report=json` |
 | `Cargo.toml` | `cargo llvm-cov --json` |
+| `gradlew` + JaCoCo | `./gradlew jacocoTestReport jacocoTestCoverageVerification` |
 | `pom.xml` with JaCoCo | `mvn test jacoco:report` |
-| `go.mod` | `go test -coverprofile=coverage.out ./...` |
 
 ## Step 2: Analyze Coverage Report
 
 1. Run the coverage command
 2. Parse the output (JSON summary or terminal output)
-3. List files **below 80% coverage**, sorted worst-first
+3. List files below the applicable `docs/qa/coverage-policy.md` threshold, sorted worst-first
 4. For each under-covered file, identify:
    - Untested functions or methods
    - Missing branch coverage (if/else, switch, error paths)
@@ -48,7 +48,7 @@ For each under-covered file, generate tests following this priority:
 
 1. Run the full test suite — all tests must pass
 2. Re-run coverage — verify improvement
-3. If still below 80%, repeat Step 3 for remaining gaps
+3. If still below the coverage-policy threshold, repeat Step 3 for remaining gaps
 
 ## Step 5: Report
 

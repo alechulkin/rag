@@ -55,8 +55,7 @@ node scripts/check-slice-gates.mjs --slice foundation-slice
 9. After `@trace` tags exist:
 
 ```bash
-node scripts/check-traceability.mjs --phase full --write
-node scripts/check-traceability.mjs --phase full --check-fresh
+node scripts/check-traceability.mjs --phase full --stdout-only
 ```
 
 Same freshness rule: unsliced `--write` only (matches CI).

@@ -3,7 +3,7 @@
 **Change:** `codex-harness-migration` (`openspec/changes/codex-harness-migration/`)  
 **Kind:** docs/tooling (not a product delivery slice)  
 **Matrix rows:** none  
-**Status:** Spec review for PR Definition of Done item **Spec**  
+**Status:** **SUPERSEDED (2027-01-01).** Grok Build is the sole required harness. Task 4.2 remains unchecked. This file preserves the original Spec DoD review. Active routing now lives in `AGENTS.md` and `docs/qa/harness-sources.md`.
 ([docs/mvp-capability-plan.md §5](../mvp-capability-plan.md#5-definition-of-done-per-slice); [PR template](../../.github/pull_request_template.md))
 
 Authoritative sources for this review: `docs/BRD.md`, `docs/NFR.md`,
@@ -98,4 +98,4 @@ Tick **Spec** on the PR when all hold:
 2. This file is merged with §3 conflicts listed (C1–C6) — none silently resolved in canonical `docs/` product sources.
 3. PR body cites this spec and the OpenSpec change; remaining DoD rows marked N/A where appropriate for docs/tooling.
 
-Fresh Codex behavioral scenarios (OpenSpec task 4.2) are **not** required to tick Spec; they remain a separate acceptance gate before Cursor cleanup.
+Fresh Codex behavioral scenarios (OpenSpec task 4.2) are **not** required to tick Spec. As of 2027-01-01 they are also **not** a prerequisite for Grok Build development. Task 4.2 stays unchecked. Equivalent Grok Build behavioral validation is pending a fresh session and is required before independent harness-cleanup acceptance.

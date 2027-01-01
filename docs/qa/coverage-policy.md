@@ -13,12 +13,21 @@ JaCoCo configuration lands in the **foundation slice** Gradle build.
 | `search` (PermissionAwareSearchRepository) | ≥ **90%** | ≥ **90%** |
 | Retention enforcement (`documents`, `chat`, `audit` purge paths) | ≥ **90%** | ≥ **90%** |
 
+Backend aggregate enforcement uses JaCoCo `LINE`, matching NFR §7.2.
+The 90% package rule currently covers `policy`, `audit`, and `search`.
+Retention-path classes are not yet present as a distinct coverage scope.
+
 ## Frontend (TypeScript)
 
 | Scope | MVP | Production launch |
 |-------|-----|-------------------|
 | Shared UI components | ≥ **60%** | ≥ **70%** |
 | State / services layer | ≥ **80%** | ≥ **85%** |
+
+Current `frontend/vitest.config.ts` still uses a temporary scaffold floor
+(50% lines on `App.tsx` and `pages/` only). That scaffold is not MVP
+acceptance. Shared-component and state/services scopes remain the NFR
+§7.2 targets when those layers exist.
 
 ## Ratchet rule
 
@@ -34,6 +43,7 @@ tasks.jacocoTestCoverageVerification {
     violationRules {
         rule {
             limit {
+                counter = "LINE"
                 minimum = "0.70".toBigDecimal() // aggregate MVP floor
             }
         }

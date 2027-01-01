@@ -142,6 +142,4 @@ public record ApiResponse<T>(boolean success, T data, String error) {
 
 ## References
 
-See skill: `springboot-patterns` for Spring Boot architecture patterns.
-See skill: `quarkus-patterns` for Quarkus architecture patterns with REST, Panache, and messaging.
-See skill: `jpa-patterns` for entity design and query optimization.
+See `java-coding-standards`, `rag-architecture`, and `docs/Module_Boundaries.md` for Spring Boot architecture. This repository does not ship `springboot-patterns`, Quarkus, or `jpa-patterns` skills. Use `docs/Database_Schema.md` for entity design.

@@ -23,7 +23,7 @@ node scripts/check-slice-gates.mjs --slice foundation-slice
 ```
 
 8. Push: `git push -u origin HEAD`. Open PR. Fill
-   `.github/pull_request_template.md` (rows FND-1..FND-8, OBS-AC1/7/8).
+   `.github/pull_request_template.md` (rows FND-1, FND-2, FND-3, FND-4, FND-5, FND-6, FND-7, FND-8, OBS-AC1, OBS-AC7, OBS-AC8).
 9. CI must be green: `docs-verify`, plus `backend-verify` and
    `frontend-verify` if those jobs were uncommented in During.
 10. Merge only if Before + During + this After all exited 0.

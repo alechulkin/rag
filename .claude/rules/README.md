@@ -14,7 +14,8 @@ Each file has `paths:` frontmatter and applies only to matching module code.
 ## Tool applicability
 
 - These files apply in Claude Code / agents that read `.claude/rules/` `paths:` frontmatter.
-- Cursor's own engine reads `.cursor/rules/*.mdc` (`globs:` / `alwaysApply:`) — it does not auto-attach these. Mirror a rule there if Cursor must enforce it.
+- Grok Build's Agents Window does not auto-attach `paths:` frontmatter. They remain authoritative architecture invariants: load the matching file when implementing or reviewing that module. They are not Codex leftovers. Do not delete this directory by name.
+- Cursor's own engine reads `.cursor/rules/*.mdc` (`globs:` / `alwaysApply:`) — it does not auto-attach these. Nested `.cursor/rules/*.md` are style guidance. Do not duplicate this folder there.
 
 ## Files
 

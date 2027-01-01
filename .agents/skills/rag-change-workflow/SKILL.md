@@ -22,10 +22,17 @@ For changes touching security, schema, RAG behavior, architecture, or >3 files:
 
 Canonical gate list: `docs/qa/verification-manifest.json`.
 CI mirror: `.github/workflows/ci.yml` (`docs-verify`).
+Constrained execution, evidence classes, and no-install tool rules:
+`docs/qa/openspec-execution.md`. Do not duplicate them here.
 
 Gradle and frontend build files exist. Select focused commands from the
 verification manifest and run the applicable backend or frontend CI checks
-for changed code. For documentation and contract changes, run:
+for changed code. Label each result with its evidence class. `--check-fresh`
+is documentation freshness; it is not full test `@trace` coverage or JaCoCo.
+Skip `--write` and other generators in read-only sessions. Under no-install
+or offline constraints, skip `npx --yes` and report BLOCKED or NOT RUN.
+
+For unconstrained documentation and contract changes, run:
 
 ```bash
 node scripts/check-verification-manifest.mjs
@@ -41,3 +48,4 @@ Also: cross-doc consistency grep (table names, ADR refs, stale terms);
 Mermaid render in CI.
 
 Never claim successful verification without running the stated checks.
+Never mark OpenSpec tasks complete, publish, or approve from this skill.

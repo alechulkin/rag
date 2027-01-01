@@ -165,9 +165,8 @@ For advanced features (10k+ commits, team sharing, auto-PRs), use the [Skill Cre
 
 ## Related Commands
 
-- `/instinct-import` - Import generated instincts
-- `/instinct-status` - View learned instincts
-- `/evolve` - Cluster instincts into skills/agents
+- `/learn` - Extract reusable patterns from the current session
+- OpenSpec skills own specification and implementation planning
 
 ---
 

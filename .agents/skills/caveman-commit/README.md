@@ -10,11 +10,11 @@ Outputs only the message. Does not stage, commit, or amend.
 
 ## How to invoke
 
-```
-/caveman-commit
-```
+Ask explicitly for a caveman commit message, for example: "write a caveman commit message", "use caveman-commit", or "Caveman-style commit message".
 
-Also triggers on phrases like "write a commit", "commit message", "generate commit".
+This repository has no `/caveman-commit` slash command and no Caveman hook in `.cursor/hooks.json`.
+
+Do not activate on generic requests such as "write a commit", "commit message", "generate commit", or "be brief". Formal commit messages stay uncompressed unless the user asked for caveman.
 
 ## Example output
 
@@ -41,4 +41,4 @@ before 2026-06-01. Old route returns 410 after that date.
 ## See also
 
 - [`SKILL.md`](./SKILL.md) — full LLM-facing instructions
-- [Caveman README](../../README.md) — repo overview
+- [Caveman skill](../caveman/SKILL.md)

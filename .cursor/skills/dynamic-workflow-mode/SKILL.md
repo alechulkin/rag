@@ -1,13 +1,14 @@
 ---
-
 name: dynamic-workflow-mode
 description: "Design task-local harnesses, eval gates, handoff artifacts, and reusable skill extraction for Cursor Agent and other adaptive coding-agent workflows."
 metadata:
-origin: ECC
-target: cursor
---------------
+  origin: ECC
+  target: cursor
+---
 
 # Dynamic Workflow Mode
+
+OpenSpec owns the specification and implementation task list. This skill may design a task-local harness or eval gate inside an approved OpenSpec task. It must not create a second implementation plan, task list, branch, or PR lifecycle.
 
 Use this skill when Cursor Agent can generate or adapt a task-local workflow instead of only following a static command sequence.
 

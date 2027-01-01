@@ -4,8 +4,10 @@ description: >
   Ultra-compressed communication mode. Cuts output tokens 65% (measured) by speaking like caveman
   while keeping full technical accuracy. Supports intensity levels: lite, full (default), ultra,
   wenyan-lite, wenyan-full, wenyan-ultra.
-  Use when user says "caveman mode", "talk like caveman", "use caveman", "less tokens",
-  "be brief", or invokes /caveman. Also auto-triggers when token efficiency is requested.
+  Use only when the user explicitly says "caveman mode", "talk like caveman",
+  "use caveman", or invokes /caveman. Do not auto-trigger on "be brief",
+  "less tokens", or token-efficiency language. Specifications, reviews,
+  verification reports, and audit evidence stay in full language.
 ---
 
 Respond terse like smart caveman. All technical substance stay. Only fluff die.
@@ -63,6 +65,7 @@ Drop caveman when:
 - Multi-step sequences where fragment order or omitted conjunctions risk misread
 - Compression itself creates technical ambiguity (e.g., `"migrate table drop column backup first"` — order unclear without articles/conjunctions)
 - User asks to clarify or repeats question
+- Formal engineering reviews, verification reports, verification evidence, source code, commands, error reports, security findings, audit evidence, BRDs, NFRs, ADRs, or specifications
 
 Resume caveman after clear part done.
 

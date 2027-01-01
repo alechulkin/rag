@@ -40,6 +40,20 @@
       "command": "node scripts/check-verification-manifest.mjs"
     },
     {
+      "id": "warm-dependency-check-regression",
+      "blocking": true,
+      "phase": "docs",
+      "command": "bash scripts/ci/test-warm-dependency-check-data.sh",
+      "notes": "Offline stub regression for scripts/ci/warm-dependency-check-data.sh. Runs in CI docs-verify. No network or live NVD update."
+    },
+    {
+      "id": "open-dependency-check-regression",
+      "blocking": true,
+      "phase": "docs",
+      "command": "bash scripts/ci/test-open-dependency-check-data.sh",
+      "notes": "Offline stub regression for scripts/ci/open-dependency-check-data.sh. Runs in CI docs-verify. No network or live NVD update."
+    },
+    {
       "id": "slice-gates",
       "blocking": true,
       "phase": "docs",

@@ -73,7 +73,7 @@ slice supplies the required verification harness.
 | FND-3 | OIDC login, JWT validation, JIT provisioning, disabled-user denial (BRD §2.4; BA §7.2.a) | `adapters.identity` | FND-1 | Login round-trip against Keycloak; invalid token → 401; disabled member denied |
 | FND-4 | Tenant/workspace/role bootstrap + seed data + Flyway V1 per Database_Schema §9.1 (SAD §8.1) | `admin` (minimal) | FND-3 | Demo tenant, workspace, one user per role seeded; migration test passes |
 | FND-5 | `policy` stub: `resolvePermissions()` → `AllowedFilterSet`; `callProvider()` fail-closed default; permission cache TTL ≤ 60 s + `LISTEN/NOTIFY` + `perm_cache_version` (MB §3; SAD §7.1; ADR-004) | `policy` | FND-4 | Cache-invalidation and `LISTEN`-drop-flush integration tests pass |
-| FND-6 | `audit` append-only: sole writer, INSERT-only DB role, `BEFORE UPDATE OR DELETE` trigger, monthly partitions, `record()` in caller's transaction (ADR-005, ADR-015; covers OBS-AC1/7/8) | `audit` | FND-4 | UPDATE/DELETE rejected; rollback removes audit row; success → exactly one row |
+| FND-6 | `audit` append-only: sole writer, INSERT-only DB role, `BEFORE UPDATE OR DELETE` trigger, monthly partitions, `record()` in caller's transaction (ADR-005, ADR-015; covers OBS-AC1, OBS-AC7, OBS-AC8) | `audit` | FND-4 | UPDATE/DELETE rejected; rollback removes audit row; success → exactly one row; monthly partition exists |
 | FND-7 | `search` stub: `SearchReader`/`SearchWriter`, every read requires `AllowedFilterSet`; canary chunk seeded per tenant, canary-check live (SAD §2.3) | `search` | FND-4 | Canary FK chain provisioned atomically per workspace; canary hit → P1 signal |
 | FND-8 | `ai.provider` adapter SPI, package-private adapter classes, one local OpenAI-compatible stub (SAD §2.3; ADR-004) | `ai.provider` | FND-1 | SDK-import ArchUnit wall green; adapter reachable only via `PolicyEngine.callProvider()` |
 
@@ -166,8 +166,10 @@ slice supplies the required verification harness.
 | RET-CHAT | `chat` | `admin` (`RetentionPolicy`), `worker.runtime` | Enabled chat content, citations, and feedback purge per centralized periods; metadata-only workspaces retain no disabled content |
 | RET-AUDIT | `audit` | `admin` (`RetentionPolicy`), `worker.runtime` | Expired audit partitions detach per centralized period without breaking current-partition inserts or export |
 
-> OBS-AC1/7/8 (append-only + transactional audit) are delivered in the
-> foundation slice (FND-6) and only re-verified here.
+> OBS-AC1, OBS-AC7, OBS-AC8 (append-only, transactional rollback, and
+> audit cardinality) are delivered in the foundation slice (FND-6) and
+> only re-verified here. Monthly partition existence remains an FND-6
+> schema check, separate from those three acceptance criteria.
 
 > **Cross-cutting constraints** (not per-slice rows, owned where the work
 > lands): NFR §2 latency ceilings and NFR §3 capacity → every owning module at
@@ -340,7 +342,7 @@ A slice is **Done** only when all of the following hold:
 
 | Slice | Slice-specific gate |
 |-------|---------------------|
-| foundation | ArchUnit rules demonstrably red/green; canary seeded + detectable; audit append-only + same-transaction tests pass (OBS-AC1/7/8) |
+| foundation | ArchUnit rules demonstrably red/green; canary seeded + detectable; audit append-only + same-transaction tests pass (OBS-AC1, OBS-AC7, OBS-AC8) |
 | ingestion | SAD §9.1 benchmark passes (p95 ≤ 1.0 s, recall@8 ≥ 0.85); results ADR merged; delete-during-reindex test green (ING-AC7) |
 | chat | Deterministic refusal-path unit/integration tests green (golden-suite acceptance deferred to slice 5); SSE contract conformance (ADR-011); fail-closed provider tests (CHAT-AC5) |
 | admin | Four-eyes and deny-precedence tests green (ADM-AC3/AC6); rate-limit filter fail-closed test |

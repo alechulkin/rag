@@ -27,7 +27,7 @@ If no capability manifest exists yet, create one using the template at:
 
 - `docs/examples/product-capability-template.md`
 
-The goal is not to create another planning stack. The goal is to make hidden capability constraints durable and reusable.
+The goal is not to create another planning stack. The goal is to make hidden capability constraints durable and reusable. Return approved constraints to the existing OpenSpec change. Do not create a second implementation task list.
 
 ## Non-Negotiable Rules
 

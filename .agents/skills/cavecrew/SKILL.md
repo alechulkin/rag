@@ -7,11 +7,12 @@ description: >
   work inline or using vanilla `Explore`. Subagent output is caveman-compressed
   so the tool-result injected back into main context is ~60% smaller — main
   context lasts longer across long sessions.
-  Trigger: "delegate to subagent", "use cavecrew", "spawn investigator/builder/reviewer",
-  "save context", "compressed agent output".
+  Use only when the user explicitly asks for cavecrew or caveman subagents.
+  Do not auto-trigger on "save context", "compressed agent output", or
+  ordinary delegation. Formal reviews and evidence stay in full language.
 ---
 
-Cavecrew = three subagent presets that emit caveman output. Same job as Anthropic defaults (`Explore`, edit-style agents, reviewer); difference is the tool-result they return is compressed, so main context shrinks per delegation.
+Cavecrew = three subagent presets that emit caveman output. Those subagent files are **not installed** in this repository. If they are unavailable, do the work in the main thread or use Explore / `rag-code-reviewer`. Do not invent the missing agents.
 
 ## When to use cavecrew vs alternatives
 
@@ -20,9 +21,9 @@ Cavecrew = three subagent presets that emit caveman output. Same job as Anthropi
 | "Where is X defined / what calls Y / list uses of Z" | `cavecrew-investigator` |
 | Same but you also want suggestions/architecture commentary | `Explore` (vanilla) |
 | Surgical edit, ≤2 files, scope obvious | `cavecrew-builder` |
-| New feature / 3+ files / cross-cutting refactor | Main thread or `feature-dev:code-architect` |
-| Review diff, branch, or file for bugs | `cavecrew-reviewer` |
-| Deep code review with rationale + alternatives | `Code Reviewer` (vanilla) |
+| New feature / 3+ files / cross-cutting refactor | Main thread under OpenSpec apply |
+| Review diff, branch, or file for bugs | `cavecrew-reviewer` if requested; else `rag-code-reviewer` |
+| Deep code review with rationale + alternatives | `rag-code-reviewer` / `rag-review` |
 | One-line answer you already know | Main thread, no subagent |
 
 Rule of thumb: **if you'd want the subagent's output in 1/3 the tokens, pick cavecrew. If you'd want prose, pick vanilla.**
@@ -74,7 +75,8 @@ Skip investigator. Hand exact path:line to `cavecrew-builder` directly.
 
 - Don't use `cavecrew-builder` when you don't already know the file. Spawn investigator first or main thread will eat tokens passing context.
 - Don't chain `cavecrew-investigator → cavecrew-builder` for a 5-file refactor. Builder will return `too-big.` and you'll have wasted a turn.
-- Don't ask `cavecrew-reviewer` for "general feedback" — it returns findings only, no architecture opinions. Use `Code Reviewer` for that.
+- Don't ask `cavecrew-reviewer` for "general feedback" — it returns findings only, no architecture opinions. Use `rag-code-reviewer` for that.
+- Read-only investigations: helpers inherit `docs/qa/openspec-execution.md` constraints. Do not write, publish, or compress formal evidence.
 - Don't expect prose. Cavecrew output is structured, sometimes terse to the point of cryptic. If a human will read it directly, paraphrase.
 
 ## Auto-clarity (inherited)

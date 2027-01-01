@@ -4,15 +4,18 @@ Real session token receipts. No AI estimation.
 
 ## What it does
 
-Reads the current Claude Code session log directly and reports actual input/output token usage plus estimated savings versus a non-caveman baseline. Numbers come from the JSONL session log on disk — the model itself does not compute or estimate them. Output is injected by the `caveman-mode-tracker` hook, which intercepts `/caveman-stats` and returns the formatted stats as a blocked-decision reason.
+Reads the current Claude Code session log directly and reports actual input/output token usage plus estimated savings versus a non-caveman baseline. Numbers come from the JSONL session log on disk — the model itself does not compute or estimate them.
 
-Each run also writes a lifetime-savings suffix file used by the statusline badge (`⛏ 12.4k`).
+Upstream injects output via `caveman-mode-tracker`. That hook is **not**
+registered in this repository's `.cursor/hooks.json`, and there is no
+`/caveman-stats` command. Treat stats as unavailable (NOT RUN) unless a
+human registers the hook. Do not invent counts. Do not write suffix files
+during read-only sessions.
 
 ## How to invoke
 
-```
-/caveman-stats
-```
+This repository has no `/caveman-stats` command and no registered hook.
+If the user asks anyway, report NOT RUN.
 
 ## Example output
 
@@ -26,5 +29,5 @@ Saved:    7,356 tokens (~65%)
 
 ## See also
 
-- [`SKILL.md`](./SKILL.md) — hook contract and mechanics
-- [Caveman README](../../README.md) — repo overview
+- [`SKILL.md`](./SKILL.md) — availability and NOT RUN behavior
+- [Caveman skill](../caveman/SKILL.md)

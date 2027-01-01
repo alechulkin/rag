@@ -508,9 +508,9 @@ Rollback: drop database volume; no production deployment in this slice.
 | FND-3 | §9.1 | OIDC integration tests |
 | FND-4 | §7, §9.2 | Migration test + bootstrap API |
 | FND-5 | §8.1 | Permission cache integration tests |
-| FND-6 | §7.1, §8.2 | Audit append-only + rollback test |
+| FND-6 | §7.1, §8.2 | Audit append-only + rollback test; monthly partition existence |
 | FND-7 | §2.1, §8.3 | Canary detection integration test |
 | FND-8 | §8.4 | Provider SDK ArchUnit wall |
 | OBS-AC1 | §7.1 | Audit INSERT-only role/trigger test |
-| OBS-AC7 | §7.1 | Audit transactional coupling test |
-| OBS-AC8 | §7.1 | Monthly partition existence in migration test |
+| OBS-AC7 | §7.1 | Audit transactional coupling / rollback test |
+| OBS-AC8 | §7.1 | Success → exactly one audit row; rollback → zero rows |

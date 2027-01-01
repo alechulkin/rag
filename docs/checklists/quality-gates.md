@@ -46,7 +46,8 @@ node scripts/check-verification-manifest.mjs                              # [act
 - [x] OpenSpec initialized (`openspec/config.yaml`, `openspec/specs/README.md` placeholder; main capability specs appear on archive sync; per-slice changes under `openspec/changes/`).
 - [x] CI `docs-verify` job live (manifest, OpenAPI lint, OpenSpec strict, links,
       traceability freshness **without rewrite**, golden-seed schema, slice gates,
-      Mermaid render, gitleaks, evidence artifact upload).
+      offline Dependency-Check helper regressions, Mermaid render, gitleaks,
+      evidence artifact upload).
 - [x] `docs/current-state.md` handoff log exists and is maintained
       (rule: `.cursor/rules/common/current-state.md`).
 - [x] Git initialized, history clean of secrets (gitleaks in CI).
@@ -89,8 +90,7 @@ npx --yes @fission-ai/openspec@1.7.0 validate --all --strict              # [act
 node scripts/check-doc-links.mjs                                          # [active]
 node scripts/check-golden-seed.mjs                                        # [active]
 node scripts/check-verification-manifest.mjs                              # [active]
-node scripts/check-traceability.mjs --phase full --write \
-  && node scripts/check-traceability.mjs --phase full --check-fresh       # [foundation+] (docs phase until test code exists)
+node scripts/check-traceability.mjs --phase full --stdout-only            # [foundation+] (docs phase until test code exists)
 
 # Code surface — once trees exist
 ./gradlew checkstyleMain checkstyleTest spotbugsMain dependencyCheckAnalyze \
@@ -177,7 +177,7 @@ cd frontend && npm run test:e2e                                           # [fou
 ```bash
 ./gradlew check dependencyCheckAnalyze                                    # [foundation+]
 cd frontend && npm run lint && npx tsc --noEmit && npm run test:coverage && npm run test:e2e && npm audit --audit-level=high   # [foundation+]
-node scripts/check-traceability.mjs --phase full --check-fresh            # [foundation+]
+node scripts/check-traceability.mjs --phase full --stdout-only            # [foundation+]
 node scripts/check-doc-links.mjs                                          # [active]
 ```
 
@@ -198,7 +198,7 @@ node scripts/check-doc-links.mjs                                          # [act
 
 ```bash
 ./gradlew check                                                           # [foundation+]
-node scripts/check-traceability.mjs --phase full --check-fresh            # [foundation+]
+node scripts/check-traceability.mjs --phase full --stdout-only            # [foundation+]
 ```
 
 - [ ] Every reported bug has a verdict citing the governing requirement
@@ -220,7 +220,7 @@ node scripts/check-traceability.mjs --phase full --check-fresh            # [fou
 | Script | Purpose |
 |--------|---------|
 | `scripts/check-slice-gates.mjs` | CI entry: for each change with evidence runs, validate red/green (+ handoff if green, + ledger if present). |
-| `scripts/check-red-green-evidence.mjs --slice <slice>` | Validate `openspec/changes/<slice>/evidence/{red,green}-run.json` shape and ordering (red exit ≠ 0 + failingTests, green exit 0, red timestamp/gitHead precede green). Resolves archived changes too. |
+| `scripts/check-red-green-evidence.mjs --slice <slice>` | Validate `openspec/changes/<slice>/evidence/{red,green}-run.json` shape and ordering (red exit ≠ 0 + failingTests, green exit 0, red timestamp/gitHead precede green, distinct revisions). Behavioral claims also need task/criterion, command, expected failure, actual outcome, and test identity. Static-analysis failures cannot satisfy behavioral RED. Resolves archived changes too. |
 | `scripts/check-handoff-fresh.mjs --slice <slice>` | Fail if `docs/current-state.md` newest entry omits the slice or predates the baseline: green-run timestamp, else latest git commit on the change dir, else newest file mtime (10 min write-then-commit skew allowed). |
 | `scripts/check-remediation-ledger.mjs --file <path>` | Validate bounded remediation ledger (max attempts, dispositions, open→next action). |
 | `scripts/check-verification-manifest.mjs` | Validate `docs/qa/verification-manifest.json` shape + referenced scripts exist. |
