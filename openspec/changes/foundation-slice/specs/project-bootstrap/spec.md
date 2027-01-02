@@ -4,12 +4,12 @@
 
 ### Requirement: Single Gradle module with canonical package tree
 
-The project SHALL use one Gradle module with Java package layout matching Module_Boundaries §2, including hard-walled packages (`policy`, `audit`, `search`, `ai.provider`), domain packages, and supporting packages (`web`, `worker.runtime`, `adapters`).
+The project SHALL use one Gradle module with Java package layout matching Module_Boundaries §2, including hard-walled packages (`policy`, `audit`, `search`, `ai.provider`), domain packages, and supporting packages (`web`, `worker.runtime`, `adapters`). The Java base package SHALL be `com.company.rag`, matching the live `group` in `build.gradle.kts` and the Foundation Spec.
 
 #### Scenario: Package tree matches module map
 
 - **WHEN** the Gradle project is built
-- **THEN** source packages exist under the canonical tree defined in Module_Boundaries §2
+- **THEN** source packages exist under `com.company.rag` with the canonical tree defined in Module_Boundaries §2
 - **AND** no additional logical modules or separate Gradle subprojects are created
 
 ### Requirement: Backend verification is active with project bootstrap

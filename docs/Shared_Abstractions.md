@@ -33,12 +33,24 @@ These cross at least one package boundary. Shared = imported by 2+ packages. Eac
 | **Purpose** | Encodes the pre-resolved permission filter `(tenantId, workspaceId, allowedCollectionIds, allowedDocumentIds, deniedDocumentIds)` that every retrieval path must use. The structural guarantee against unauthorized chunk access. |
 | **Owner** | `policy.access` (produces it). |
 | **Consumers** | `rag` (passes to `search`), `search` (interprets into SQL WHERE). |
-| **Fields** | `tenantId: UUID`, `workspaceId: UUID`, `allowedCollectionIds: Set<UUID>`, `explicitDocGrantIds: Set<UUID>`, `explicitDocDenyIds: Set<UUID>`, `workspaceClassification: Classification`. Immutable record. |
+| **Fields** | `tenantId: UUID`, `workspaceId: UUID`, `allowedCollectionIds: Set<UUID>`, `explicitDocGrantIds: Set<UUID>`, `explicitDocDenyIds: Set<UUID>`, `workspaceClassification: Classification`. Public immutable value type in `shared.model`. |
 | **Invariants** | Never empty — at minimum `tenantId` + `workspaceId` are set. `explicitDocDenyIds` takes precedence over `allowedCollectionIds`. No overload of `search` methods may omit this parameter (ArchUnit-enforced, SAD §2.3). |
 | **Lifecycle** | Created per-request by `policy.access.resolvePermissions()`. Garbage-collected after request. Never persisted. |
 | **Serialization** | None. In-process value object only. Never crosses the wire. |
-| **Security sensitivity** | **High.** Defines the security perimeter of a retrieval. A malformed instance = data leak. Must be constructed only by `policy.access` — no public constructor, factory method inside `policy` package only. |
+| **Security sensitivity** | **High.** Defines the security perimeter of a retrieval. A malformed instance = data leak. Policy callers construct it only through `policy.access.AllowedFilterSetFactory`; other modules consume resolved instances. ArchUnit wall 4.5 enforces construction call sites, not Java package visibility (see below). |
 | **Versioning risk** | Low. Schema follows ACL model, which changes rarely. If ABAC is added, fields extend (never remove). |
+
+**Java visibility reconciliation.** A package-private constructor in
+`shared.model` cannot be called by a factory in `policy.access`; Java
+subpackages do not share package access. Keep the public shared type and the
+designated policy factory. The current implementation is a final class with a
+private constructor and a public `AllowedFilterSet.create()` bridge. Only
+`AllowedFilterSetFactory` may call that bridge, and only `policy` callers may
+call the factory; the type's own internal constructor call is permitted.
+The construction boundary is enforced by the CI-blocking ArchUnit rule in
+foundation task 4.5, not by compiler-enforced cross-package privacy. That task
+is still pending. The current `StackWalker` guard permits callers throughout
+`policy` and does not replace the required factory-only call-site check.
 
 ### S02 — `ProviderDecision`
 
@@ -183,7 +195,7 @@ These stay inside one package. Other packages interact with them only through th
 
 | Abstraction | Invariant | Enforcement |
 |---|---|---|
-| `AllowedFilterSet` | Never constructed outside `policy` | Package-private constructor; factory in `policy.access` |
+| `AllowedFilterSet` | Constructed by policy callers only through `policy.access.AllowedFilterSetFactory` | ArchUnit wall 4.5 restricts factory and bridge call sites; public shared type, not cross-package constructor privacy |
 | `AllowedFilterSet` | `tenantId` + `workspaceId` always non-null | Constructor validation (`Objects.requireNonNull`) |
 | `AllowedFilterSet` | Deny takes precedence over allow | Encoded in `search` SQL generation: `AND doc_id NOT IN (denySet)` |
 | `ProviderDecision` | `denied ⟹ reason ≠ null` | Constructor validation |
@@ -338,8 +350,12 @@ Three mapping boundaries exist. Each has one clear rule.
 
 ## 7. Recommended Package Structure and Naming
 
+Base package: `com.company.rag`, matching the live `group` in
+`build.gradle.kts` and the Foundation Spec. The earlier
+`com.company.knowledgeassistant` example is superseded.
+
 ```
-com.company.knowledgeassistant
+com.company.rag
 ├── shared
 │   ├── model/                           (7 shared VOs — §1)
 │   └── exception/                       (DomainException hierarchy — MVP)
@@ -367,7 +383,7 @@ Key moves vs v1:
 
 | Concept | Convention | Example |
 |---|---|---|
-| Shared value objects | Noun, immutable `record` | `AllowedFilterSet`, `Scope`, `ProviderDecision` |
+| Shared value objects | Noun, immutable `record` or final value class | `AllowedFilterSet`, `Scope`, `ProviderDecision` |
 | JPA entities | `*Entity`, private to package | `DocumentEntity`, `ConversationEntity` |
 | Read-only projections | `*Info` or `*Summary` or `*Row` | `DocumentInfo`, `MessageSummary`, `AccessPolicyRow` |
 | API DTOs | `*Request` / `*Response` | `ChatRequest`, `DocumentResponse` |
@@ -385,7 +401,7 @@ Key moves vs v1:
 | Provider SDK classes only inside `ai.provider.adapter` | SDK leak (SAD §2.3) |
 | Native SQL / pgvector / tsvector only inside `search` | Search bypass (SAD §2.3) |
 | `documents.mgmt` ⊥ `documents.pipeline` | Process isolation bypass (SAD §9.2) |
-| `AllowedFilterSet` constructor not called outside `policy` | Filter forgery |
+| `AllowedFilterSet` construction only through `policy.access.AllowedFilterSetFactory`, called only by `policy`; bridge called only by that factory | Filter forgery (foundation task 4.5) |
 | `SearchWriter` called only by `documents.pipeline` | Uncontrolled index writes |
 | `SearchReader` called only by `rag` | Unfiltered reads |
 

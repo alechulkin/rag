@@ -36,7 +36,7 @@ Repository is documentation-only today. Foundation slice is track 1 (SAD §8, Mo
 
 - **New code**: entire backend (`src/main/java/...`), frontend shell, Flyway migrations, Docker Compose, Gradle build, and active backend CI verification.
 - **New spec doc**: `docs/specs/01_Foundation_Spec.md`.
-- **Existing docs edited in this change**: `docs/Database_Schema.md` §2.1 (`tenants.jit_email_domains`), §9.1/§9.2 (canary table set moved into foundation slice).
+- **Existing docs edited in this change**: `docs/Database_Schema.md` §2.1 (`tenants.jit_email_domains`), §9.1/§9.2 (canary table set moved into foundation slice); `docs/Shared_Abstractions.md` S01/§3/§7 (public shared `AllowedFilterSet`, designated policy factory with ArchUnit construction enforcement, and `com.company.rag` base package). SAD §9.2 cleanup remains deferred to task 10.3.
 - **APIs**: `GET /api/v1/workspaces` plus four bootstrap endpoints per PRD Admin §8; all in `openapi/admin.yaml` with Idempotency-Key on writes and in-transaction audit per PRD Admin §9.
 - **Database**: V1 migration — §9.1 tables plus seven-table canary FK chain (`collections`, `documents`, `document_versions`, `embedding_profiles`, `chunks`, `chunk_embeddings`, `access_policies`) and `tenants.jit_email_domains` column, all now canonical in `docs/Database_Schema.md`.
 - **Dependencies**: Java 21, Spring Boot, Spring Security OAuth2 Resource Server, Flyway, Testcontainers, ArchUnit, pgvector extension, Keycloak, MinIO.

@@ -2,6 +2,14 @@
 
 Running log of what the agent last did in this repo. Newest entry first. See [.cursor/rules/common/current-state.md](../.cursor/rules/common/current-state.md) for the maintenance rule.
 
+## 2027-01-02T11:08:59+02:00
+
+- **Timestamp of last agent action:** 2027-01-02T11:08:59+02:00
+- **What was done by agent:** Reconciled Shared_Abstractions, Foundation Spec and foundation-slice OpenSpec artifacts: public shared `AllowedFilterSet`, designated policy factory with pending ArchUnit task 4.5 as the construction boundary, and `com.company.rag` matching Gradle. Confirmed prompt 01 already specifies nine walls; left it unchanged.
+- **Current state:** Documentation-only update; no Java changes or task checkbox transitions. SAD §9.2 edits and the cross-doc consistency grep remain deferred to task 10.3. **fresh:** OpenSpec strict validation (3/3), manifest, documentation links, documentation traceability freshness, golden seed, slice evidence-shape checks and OpenAPI lint passed (4 unused-component warnings); evidence-shape checks do not prove slice completion.
+- **Next steps:** Resume `/opsx-apply foundation-slice` at task 4.1 when implementation is requested; task 4.5 must reject both non-policy factory callers and direct creation-bridge callers other than the designated factory.
+- **Open questions / blockers:** ArchUnit walls remain unimplemented; the current `StackWalker` guard is broader than factory-only enforcement. Backend tests and CI-only Mermaid/gitleaks gates were not run for this documentation pass.
+
 ## 2027-01-01T22:49:17+02:00
 
 - **Timestamp of last agent action:** 2027-01-01T22:49:17+02:00

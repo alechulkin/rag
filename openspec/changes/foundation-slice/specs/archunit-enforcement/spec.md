@@ -61,13 +61,26 @@ Both predicates independently forbid importing `documents.pipeline`, `evaluation
 
 ### Requirement: AllowedFilterSet filter-forgery wall
 
-ArchUnit SHALL enforce that `AllowedFilterSet` constructor or factory methods are callable only inside the `policy` package (Shared_Abstractions §379, SAD §2.3). No other module may construct or instantiate `AllowedFilterSet`.
+`AllowedFilterSet` SHALL remain a public immutable type in `com.company.rag.shared.model`. Policy callers SHALL construct it only through `com.company.rag.policy.access.AllowedFilterSetFactory` (Shared_Abstractions S01, SAD §2.3). Other modules MUST consume resolved instances, not construct them.
+
+ArchUnit SHALL enforce this boundary on production call sites (task 4.5): only `AllowedFilterSetFactory` may call the shared type's public `create()` bridge, and only callers in `com.company.rag.policy` or its subpackages may call the factory's creation method. The type's own internal private-constructor call is allowed. A package-private constructor in `shared.model` cannot grant access to `policy.access`; the enforcement is a CI-blocking architecture test, not Java cross-package visibility or the existing runtime caller guard.
 
 #### Scenario: AllowedFilterSet constructed outside policy fails build
 
-- **WHEN** a class outside `policy` calls `AllowedFilterSet` constructor or factory
+- **WHEN** a production class outside `policy` calls `AllowedFilterSetFactory.create()` or `AllowedFilterSet.create()`
 - **THEN** the ArchUnit test fails
 - **AND** CI blocks merge
+
+#### Scenario: Policy caller bypasses the designated factory
+
+- **WHEN** a production class in `policy` other than `AllowedFilterSetFactory` calls `AllowedFilterSet.create()` directly
+- **THEN** the ArchUnit test fails even though the runtime policy-package guard would accept the caller
+- **AND** CI blocks merge
+
+#### Scenario: Policy construction through the designated factory is allowed
+
+- **WHEN** a production policy caller invokes `AllowedFilterSetFactory.create()`, which calls `AllowedFilterSet.create()`, which invokes its own private constructor
+- **THEN** the ArchUnit filter-forgery rule accepts this construction path
 
 ### Requirement: Audit sole-writer wall
 

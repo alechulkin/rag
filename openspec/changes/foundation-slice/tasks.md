@@ -21,7 +21,7 @@
 
 ## 3. Shared Value Objects and Exceptions
 
-- [x] 3.1 Implement `shared.model.AllowedFilterSet` (tenantId, workspaceId, allowedCollectionIds, explicitDocGrantIds, explicitDocDenyIds, workspaceClassification) with package-private constructor and factory in `policy.access` only (Shared_Abstractions §S01) (private ctor + `AllowedFilterSetFactory`; ArchUnit wall 4.5 enforces call sites)
+- [x] 3.1 Implement public immutable `shared.model.AllowedFilterSet` (tenantId, workspaceId, allowedCollectionIds, explicitDocGrantIds, explicitDocDenyIds, workspaceClassification), with `policy.access.AllowedFilterSetFactory` as the designated construction entry point (Shared_Abstractions §S01). Current implementation: private constructor plus public `create()` bridge guarded for policy callers; factory-only call-site enforcement remains pending in task 4.5.
 - [x] 3.2 Implement `shared.model.Scope`, `shared.model.ProviderDecision` value objects
 - [x] 3.3 Implement `shared.model.AuditEvent` + `AuditPayload` marker interface for typed per-event-type payloads
 - [x] 3.4 Implement `shared.model.RequestContext` (`@RequestScope`: tenantId, workspaceId, userId), api profile only
@@ -36,7 +36,7 @@
 - [ ] 4.2 Implement ArchUnit test: native/pgvector/tsvector queries only in `..search..`
 - [ ] 4.3 Implement ArchUnit test: `documents.mgmt` must not import `documents.pipeline`
 - [ ] 4.4 Implement ArchUnit test: no `api`-profile class (matched via `@Profile("api")` annotation OR package membership in `..web..`/`..adapters.identity..`) imports `documents.pipeline`, `evaluation`, or `worker.runtime`
-- [ ] 4.5 Implement ArchUnit test: `AllowedFilterSet` construction only inside `policy` (filter-forgery wall)
+- [ ] 4.5 Implement ArchUnit test: policy callers construct `AllowedFilterSet` only through `policy.access.AllowedFilterSetFactory`; only that factory calls `AllowedFilterSet.create()` (allow the type's internal constructor call). Reject factory calls outside `policy` and direct bridge calls outside the designated factory, including other policy callers (filter-forgery wall).
 - [ ] 4.6 Implement ArchUnit test: `audit_events` writes only inside `audit` package (audit-writer wall)
 - [ ] 4.7 Implement ArchUnit test: `@Entity` classes referenced only within owning package (entity-boundary wall)
 - [ ] 4.8 Implement ArchUnit test: `web.dto` never imported by `shared.model` or any domain package

@@ -35,10 +35,10 @@ chat, full admin CRUD, and evaluation are **out of scope** (later slices).
 
 ---
 
-## 2. Cross-doc resolutions (already applied)
+## 2. Cross-doc resolutions
 
-These conflicts were resolved in OpenSpec design and canonical doc edits. This
-spec records them; do not re-open.
+These decisions are recorded in OpenSpec design and this spec. Canonical doc
+edits are applied except where explicitly deferred below.
 
 ### 2.1 Canary chunk — resolution **(a), extended**
 
@@ -107,6 +107,8 @@ grants.
 
 Api-profile import wall targets `documents.pipeline`, `evaluation`,
 `worker.runtime` — never `worker.pipeline` / `worker.eval`.
+SAD §9.2 edits and the cross-doc consistency grep remain task 10.3, not part of
+this reconciliation pass.
 
 ### 2.4 Database_Schema §9.1 / §9.2 split
 
@@ -116,6 +118,28 @@ Api-profile import wall targets `documents.pipeline`, `evaluation`,
   (`collections` … `access_policies`)
 - §9.2 Ingestion: job plumbing only (`pending_deletes`, `ingestion_jobs`,
   `deletion_jobs`) — base document/ACL tables already exist from §9.1
+
+### 2.5 AllowedFilterSet visibility and factory
+
+**Problem:** A package-private constructor in `shared.model` cannot be called
+from `policy.access`.
+
+**Resolution:** Keep the public immutable type in `shared.model`. Policy
+callers construct it only through `policy.access.AllowedFilterSetFactory`.
+The current final class has a private constructor and public `create()` bridge.
+ArchUnit task 4.5 restricts bridge calls to that factory and factory calls to
+`policy`, permitting the type's internal constructor call. This is a
+CI-enforced boundary, not Java cross-package privacy. Task 4.5 is still
+pending; the existing `StackWalker` guard permits any policy caller and does
+not prove factory-only enforcement. Shared_Abstractions S01/§3 now reflect
+this resolution.
+
+### 2.6 Base package and wall count
+
+Use `com.company.rag`, matching the live Gradle `group`; Shared_Abstractions
+§7 is aligned to it. OpenSpec and this spec require **nine** ArchUnit walls.
+Prompt 01 already lists nine in the current checkout; any earlier four-wall
+wording is stale. Four hard-walled modules do not mean four ArchUnit rules.
 
 ---
 
@@ -230,7 +254,7 @@ Built **before** ArchUnit walls 5 and 7 depend on them (Shared_Abstractions
 
 | VO | File | Notes |
 |----|------|-------|
-| `AllowedFilterSet` | `shared/model/AllowedFilterSet.java` | Package-private ctor; factory **only** in `policy.access` |
+| `AllowedFilterSet` | `shared/model/AllowedFilterSet.java` | Public immutable type; policy construction only through `policy.access.AllowedFilterSetFactory`; private ctor + public creation bridge, call sites enforced by pending task 4.5 (see §2.5) |
 | `Scope` | `shared/model/Scope.java` | |
 | `ProviderDecision` | `shared/model/ProviderDecision.java` | |
 | `AuditEvent` + `AuditPayload` | `shared/model/AuditEvent.java`, `AuditPayload.java` | Typed per-event payloads |
@@ -252,14 +276,15 @@ must fail on intentional violation, pass on clean tree.
 | 2 | `SearchQueryWallTest` | Native/pgvector/tsvector only in `..search..` |
 | 3 | `DocumentsMgmtPipelineWallTest` | `documents.mgmt` must not import `documents.pipeline` |
 | 4 | `ApiProfileWorkerDomainWallTest` | No api-scoped class imports `documents.pipeline`, `evaluation`, `worker.runtime`. Scope: `@Profile("api")` **or** package `..web..` / `..adapters.identity..` |
-| 5 | `AllowedFilterSetForgeryWallTest` | `AllowedFilterSet` construction only in `..policy..` |
+| 5 | `AllowedFilterSetForgeryWallTest` | Only policy callers use `policy.access.AllowedFilterSetFactory`; only that factory calls `AllowedFilterSet.create()` (see §2.5) |
 | 6 | `AuditSoleWriterWallTest` | `audit_events` writes only in `..audit..` |
 | 7 | `EntityBoundaryWallTest` | `@Entity` referenced only within owning package |
 | 8 | `WebDtoDependencyWallTest` | `web.dto` never imported by `shared.model` or domain packages |
 | 9 | `SearchCallerWallTest` | `SearchReader` callers ⊆ `rag`; `SearchWriter` callers ⊆ `documents.pipeline` |
 
-Scope rules to `main` sources. `./gradlew test` runs all nine via active
-`backend-verify`.
+Scope rules to `main` sources. Once tasks 4.1–4.9 are implemented,
+`./gradlew test` must run all nine via active `backend-verify`; task 4.10
+verifies this. The task list remains authoritative for implementation status.
 
 ---
 

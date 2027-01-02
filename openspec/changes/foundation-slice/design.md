@@ -14,7 +14,18 @@ Repository is documentation-only. Foundation slice (SAD §8 track 1, Module_Boun
 **Cross-doc conflict (worker package naming) — resolved.**
 - SAD §9.2 ArchUnit rule references `worker.pipeline` and `worker.eval`.
 - Module_Boundaries §2 (canonical) defines `documents.pipeline` (ingestion worker code) and `evaluation` (eval worker code), plus supporting `worker.runtime`.
-- **Resolution:** use Module_Boundaries §2 package names. ArchUnit api-profile wall targets `documents.pipeline`, `evaluation`, and `worker.runtime` — not SAD's stale `worker.*` names. Mapping table below.
+- **Resolution:** use Module_Boundaries §2 package names. ArchUnit api-profile wall targets `documents.pipeline`, `evaluation`, and `worker.runtime` — not SAD's stale `worker.*` names. Mapping table below. SAD edits and the cross-doc consistency grep remain deferred to task 10.3.
+
+**Cross-doc conflict (AllowedFilterSet visibility) — resolved.**
+- A package-private constructor in `shared.model` cannot be invoked from `policy.access`.
+- **Resolution:** public immutable type in `shared.model`; policy callers construct it only through `policy.access.AllowedFilterSetFactory`. The current final class has a private constructor and public `AllowedFilterSet.create()` bridge. Wall 4.5 must restrict bridge calls to that factory and factory calls to `policy`, allowing the type's internal constructor call.
+- ArchUnit is the CI-enforced construction boundary, not Java cross-package visibility. Task 4.5 remains pending; the current `StackWalker` guard accepts any `policy` caller and is not proof of factory-only enforcement. Shared_Abstractions S01/§3 and Foundation Spec §5 are reconciled to this decision.
+
+**Cross-doc conflict (base package) — resolved.**
+- Use `com.company.rag`, matching the live Gradle `group` and Foundation Spec. Shared_Abstractions §7's earlier `com.company.knowledgeassistant` example is superseded.
+
+**ArchUnit wall count — confirmed.**
+- OpenSpec and Foundation Spec define nine walls. Prompt 01 also already lists nine in the current checkout; any earlier four-wall wording is stale and does not reduce this scope. Four hard-walled modules are not the count of ArchUnit rules.
 
 ## Goals / Non-Goals
 
@@ -64,7 +75,7 @@ Nine rules written before domain code lands (Module_Boundaries §9 step 1 + Shar
 2. Native/pgvector/tsvector queries only in `..search..`
 3. `documents.mgmt` must not import `documents.pipeline`
 4. No `api`-profile class imports `documents.pipeline`, `evaluation`, or `worker.runtime` (exact matching rule below)
-5. `AllowedFilterSet` construction only inside `policy` (filter-forgery wall)
+5. `AllowedFilterSet` construction by policy callers only through `policy.access.AllowedFilterSetFactory`; only that factory calls the shared type's creation bridge (filter-forgery wall, task 4.5)
 6. `audit_events` writes only inside `audit` package (audit-writer wall)
 7. `@Entity` classes referenced only within owning package (entity-boundary wall)
 8. `web.dto` never imported by `shared.model` or any domain package (Shared_Abstractions §306)
@@ -78,6 +89,8 @@ Nine rules written before domain code lands (Module_Boundaries §9 step 1 + Shar
 Both predicates forbid importing `documents.pipeline`, `evaluation`, or `worker.runtime`.
 
 ### D3 — Package layout (single Gradle module, Module_Boundaries §2 canonical)
+
+The base package follows the live Gradle `group`: `com.company.rag`.
 
 ```
 src/main/java/com/company/rag/
